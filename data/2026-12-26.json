@@ -1,7 +1,7 @@
 {
   "date": "20261226",
   "date_label": "2026-12-26",
-  "generated_at": "2026-12-26 17:08 CST",
+  "generated_at": "2026-12-26 17:25 CST",
   "weather": {
     "ports": [
       {
@@ -1232,7 +1232,7 @@
   },
   "lineup": {
     "paranagua": {
-      "emissao": "Emissão: 26/12/2026 06:08",
+      "emissao": "Emissão: 26/12/2026 06:25",
       "queue_count": 11,
       "queue_tons_10k": 69.64,
       "queue_median_wait_d": 15.2,
@@ -1355,7 +1355,7 @@
           "berth": "212",
           "cat": "豆粕",
           "tons": 66500.0,
-          "wait_now": 26.764158003483796,
+          "wait_now": 26.776173019131946,
           "actual_wait": 26.2,
           "port_stay": null
         },
@@ -1364,7 +1364,7 @@
           "berth": "213",
           "cat": "玉米",
           "tons": 77000.0,
-          "wait_now": 4.98499133681713,
+          "wait_now": 4.997006352465277,
           "actual_wait": 2.4,
           "port_stay": null
         },
@@ -1373,7 +1373,7 @@
           "berth": "214",
           "cat": "豆粕",
           "tons": 67000.0,
-          "wait_now": 31.901658003483796,
+          "wait_now": 31.913673019131945,
           "actual_wait": 28.3,
           "port_stay": null
         }
@@ -1541,7 +1541,7 @@
           "cargo": "大豆",
           "terminal": "35/37",
           "wt": 69000.0,
-          "wait_d": 6.0
+          "wait_d": 6.1
         },
         {
           "ship": "STALO PROGRAMADO",
@@ -1581,7 +1581,7 @@
           "cargo": "玉米",
           "terminal": "19",
           "wt": 71500.0,
-          "wait_d": 2.6
+          "wait_d": 2.7
         },
         {
           "ship": "GREEN VITORIA PROGRAMADO",
