@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>巴西收割物流与港口发船监测</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --line: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --navy: #0f2942;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --green: #166534;
+      --green-bg: #dcfce7;
+      --amber: #92400e;
+      --amber-bg: #fef3c7;
+      --red: #991b1b;
+      --red-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+      line-height: 1.5;
+    }
+    .topbar {
+      background: linear-gradient(135deg, #0f2942 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 16px 24px;
+      border-bottom: 3px solid #2563eb;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15);
+    }
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .brand .sub {
+      font-size: 12px;
+      color: #bfdbfe;
+      margin-top: 2px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .controls label {
+      font-size: 13px;
+      color: #dbeafe;
+    }
+    select, .btn {
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    select option { color: #0f172a; background: #fff; }
+    .wrap {
+      max-width: 1380px;
+      margin: 20px auto 40px;
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      border-top: 4px solid var(--blue);
+    }
+    .kpi.warn { border-top-color: #ea580c; }
+    .kpi.ok { border-top-color: #16a34a; }
+    .kpi.alert { border-top-color: #dc2626; }
+    .kpi .k-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .kpi .k-val { font-size: 22px; font-weight: 700; margin: 4px 0; color: var(--ink); }
+    .kpi .k-sub { font-size: 12px; color: var(--muted); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .card-hd {
+      background: #e2edff;
+      border-bottom: 1px solid #bfdbfe;
+      border-left: 5px solid #1d4ed8;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-hd h2 {
+      margin: 0;
+      font-size: 15px;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+    .card-hd .meta {
+      font-size: 12px;
+      color: #475569;
+    }
+    .card-bd { padding: 14px 16px; overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.cell {
+      text-align: center;
+      font-weight: 600;
+      font-size: 12px;
+      border-radius: 4px;
+      border: 2px solid #fff;
+    }
+    .lv-green { background: var(--green-bg); color: var(--green); }
+    .lv-yellow { background: var(--amber-bg); color: var(--amber); }
+    .lv-red { background: var(--red-bg); color: var(--red); }
+
+    .strip { display: inline-flex; gap: 3px; }
+    .strip span {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      font-size: 10px;
+      line-height: 16px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: #1d4ed8;
+      color: #fff;
+      border-color: #1d4ed8;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 16px;
+    }
+    .chart-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f8fafc;
+      cursor: zoom-in;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .chart-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+    }
+    .chart-item img {
+      width: 100%;
+      display: block;
+      height: auto;
+    }
+    .chart-cap {
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .notes {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: #334155;
+    }
+    .notes li { margin: 4px 0; }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      background: #fff;
+    }
+    .empty { color: var(--muted); font-size: 13px; padding: 12px 0; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .badge.corn { background: #fef3c7; color: #92400e; }
+    .badge.soy { background: #dcfce7; color: #166534; }
+    .badge.meal { background: #dbeafe; color: #1e40af; }
+    .badge.other { background: #ede9fe; color: #5b21b6; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>巴西收割物流与港口发船监测看板</h1>
+        <div class="sub" id="topMeta">正在加载最新监测数据…</div>
+      </div>
+      <div class="controls">
+        <label for="dateSelect">历史期次：</label>
+        <select id="dateSelect"></select>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="card">
+      <div class="card-hd">
+        <h2>一、核心港口未来 7 天降雨停装风险矩阵</h2>
+        <span class="meta">口径：显性雨停 ≥0.5 mm/h；+N湿 为 0.1–0.4 mm/h 且 RH≥90%；* 含强对流雷暴</span>
+      </div>
+      <div class="card-bd" id="portsWxBox"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <h2>二、今日图表原图（点击可放大查看高清大图）</h2>
+        <span class="meta" id="chartsMeta"></span>
+      </div>
+      <div class="card-bd">
+        <div class="charts-grid" id="chartsGrid"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <h2>三、桑托斯 &amp; 巴拉那瓜实时粮食排队明细</h2>
+        <span class="meta" id="lineupMeta"></span>
+      </div>
+      <div class="card-bd">
+        <div class="tabs" id="lineupTabs"></div>
+        <div id="lineupBox"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <h2>四、内陆收割与 BR-163 集港走廊窗口（未来 10 天）</h2>
+        <span class="meta">🟢 干爽 (&lt;2mm) · 🟡 阵雨 (2–15mm) · 🔴 强雨 (≥15mm)</span>
+      </div>
+      <div class="card-bd" id="corridorsBox"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <h2>五、巴拉那瓜 COREX 官方实况归档台账（真实 CHUVA 雨停 vs Open-Meteo）</h2>
+        <span class="meta" id="corexMeta"></span>
+      </div>
+      <div class="card-bd" id="corexBox"></div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="图表大图预览" />
+  </div>
+
+  <script>
+    const fmtDate = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+    const lvClass = (lv) => lv === "🔴" ? "lv-red" : (lv === "🟡" ? "lv-yellow" : "lv-green");
+    const catBadge = (c) => {
+      if (!c) return '<span class="badge">其他</span>';
+      if (c.includes("大豆")) return `<span class="badge soy">${c}</span>`;
+      if (c.includes("玉米")) return `<span class="badge corn">${c}</span>`;
+      if (c.includes("豆粕")) return `<span class="badge meal">${c}</span>`;
+      return `<span class="badge other">${c}</span>`;
+    };
+
+    let currentLineupTab = "pgua_queue";
+    let currentPayload = null;
+
+    function openLightbox(src) {
+      const lb = document.getElementById("lightbox");
+      document.getElementById("lightboxImg").src = src;
+      lb.classList.add("open");
+    }
+
+    function renderKpis(data) {
+      const ports = data.weather?.ports || [];
+      const worst = [...ports].sort((a, b) => (b.total_rain_hours - a.total_rain_hours) || (b.total_rain_mm - a.total_rain_mm))[0];
+      const corr = data.weather?.corridors || [];
+      const sorriso = corr.find(c => c.key === "sorriso");
+      const miri = corr.find(c => c.key === "miritituba");
+      const lu = data.lineup;
+
+      const cards = [];
+      if (lu?.paranagua) {
+        const p = lu.paranagua;
+        cards.push({
+          cls: p.queue_median_wait_d >= 12 ? "warn" : "ok",
+          label: "巴拉那瓜 COREX 锚地等泊",
+          val: `${p.queue_count} 艘 / ${p.queue_tons_10k.toFixed(1)} 万吨`,
+          sub: `中位等泊 ${p.queue_median_wait_d ?? "-"} 天 · 近72h离泊 ${p.departed_72h_tons_10k.toFixed(1)} 万吨`
+        });
+      } else {
+        cards.push({ cls: "", label: "巴拉那瓜 COREX 队列", val: "见今日成图", sub: "该期次未单独缓存排船表" });
+      }
+
+      if (lu?.santos) {
+        const s = lu.santos;
+        cards.push({
+          cls: (s.median_wait_d || 0) >= 10 ? "warn" : "ok",
+          label: "桑托斯 锚地待装粮船",
+          val: `${s.anchored_count} 艘 / ${s.anchored_tons_10k.toFixed(1)} 万吨`,
+          sub: `中位等泊 ${s.median_wait_d ?? "-"} 天 · 在泊 ${s.berthed_count} 艘（另糖类 ${s.sugar_count} 艘）`
+        });
+      } else {
+        cards.push({ cls: "", label: "桑托斯 锚地粮船", val: "见今日成图", sub: "该期次未单独缓存排船表" });
+      }
+
+      if (worst) {
+        cards.push({
+          cls: worst.total_rain_hours >= 24 ? "alert" : "warn",
+          label: "未来 7 天降雨压力最大港",
+          val: `${worst.name.split(" (")[0]} · ${worst.total_rain_hours}h`,
+          sub: `累计 ${worst.total_rain_mm} mm（含湿延误 +${worst.total_humid_drizzle_hours}h）· 受阻 ${worst.red_days.length} 天`
+        });
+      }
+
+      if (sorriso && miri) {
+        cards.push({
+          cls: miri.dry_days <= 2 ? "warn" : "ok",
+          label: "BR-163 干线干爽窗口 (10天)",
+          val: `索里索 ${sorriso.dry_days}/10 · 米里蒂 ${miri.dry_days}/10`,
+          sub: `10天累计雨量：索里索 ${sorriso.total_rain_mm} mm / 米里蒂图巴 ${miri.total_rain_mm} mm`
+        });
+      }
+
+      document.getElementById("kpiGrid").innerHTML = cards.map(c => `
+        <div class="kpi ${c.cls}">
+          <div class="k-label">${c.label}</div>
+          <div class="k-val">${c.val}</div>
+          <div class="k-sub">${c.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderPortsWeather(data) {
+      const ports = data.weather?.ports || [];
+      if (!ports.length) {
+        document.getElementById("portsWxBox").innerHTML = '<div class="empty">暂无港口天气数据。</div>';
+        return;
+      }
+      const dates = ports[0].daily.map(d => fmtDate(d.date));
+      let html = `<table><thead><tr>
+        <th>港口</th><th>片区</th>
+        <th class="num">7天雨停(含湿)</th><th class="num">7天雨量</th>
+        <th class="num">峰值持续/阵风</th><th class="num">峰值浪高</th>
+        ${dates.map(d => `<th style="text-align:center">${d}</th>`).join("")}
+      </tr></thead><tbody>`;
+
+      for (const p of ports) {
+        const hd = p.total_humid_drizzle_hours || 0;
+        const hTxt = hd > 0 ? `${p.total_rain_hours}h (+${hd}湿)` : `${p.total_rain_hours}h`;
+        html += `<tr>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.region}</td>
+          <td class="num"><strong>${hTxt}</strong></td>
+          <td class="num">${p.total_rain_mm.toFixed(1)} mm</td>
+          <td class="num">${Math.round(p.peak_wind_kmh)} / ${Math.round(p.peak_gust_kmh)} km/h</td>
+          <td class="num">${p.peak_wave_m.toFixed(2)} m</td>`;
+        for (const d of p.daily) {
+          const cls = lvClass(d.level);
+          let lbl = (d.rain_hours === 0 && d.humid_drizzle_hours === 0)
+            ? (d.level === "🟢" ? "顺畅" : `${Math.round(d.rain_mm)}mm`)
+            : (d.humid_drizzle_hours > 0 ? `${d.rain_hours}+${d.humid_drizzle_hours}湿 / ${Math.round(d.rain_mm)}mm` : `${d.rain_hours}h / ${Math.round(d.rain_mm)}mm`);
+          if (d.storm_hours > 0 && d.level === "🔴") lbl += " ⚡";
+          html += `<td class="cell ${cls}">${lbl}</td>`;
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody></table>`;
+      document.getElementById("portsWxBox").innerHTML = html;
+    }
+
+    function renderCharts(data) {
+      const charts = data.charts || [];
+      document.getElementById("chartsMeta").textContent = charts.length ? `共 ${charts.length} 张成图` : "";
+      if (!charts.length) {
+        document.getElementById("chartsGrid").innerHTML = '<div class="empty">该期次暂无成图。</div>';
+        return;
+      }
+      document.getElementById("chartsGrid").innerHTML = charts.map(c => `
+        <div class="chart-item" onclick="openLightbox('${c.path}')">
+          <img src="${c.path}" alt="${c.title}" loading="lazy" />
+          <div class="chart-cap"><span>${c.title}</span><span style="color:#1d4ed8">点击放大 ↗</span></div>
+        </div>
+      `).join("");
+    }
+
+    function renderLineup(data) {
+      const lu = data.lineup;
+      if (!lu) {
+        document.getElementById("lineupMeta").textContent = "仅部分期次含实时排船明细";
+        document.getElementById("lineupTabs").innerHTML = "";
+        document.getElementById("lineupBox").innerHTML = '<div class="empty">该期次未保存原始排船明细，可查看上方高清成图。</div>';
+        return;
+      }
+      document.getElementById("lineupMeta").textContent = lu.paranagua?.emissao ? `巴拉那瓜 COREX ${lu.paranagua.emissao}` : "";
+      const tabs = [
+        { id: "pgua_queue", label: `巴拉那瓜 · 锚地等泊 (${lu.paranagua?.queue_vessels?.length || 0}艘)` },
+        { id: "pgua_berthed", label: `巴拉那瓜 · 在泊/待抵` },
+        { id: "santos_anchored", label: `桑托斯 · 锚地粮船 (${lu.santos?.anchored_vessels?.length || 0}艘)` },
+        { id: "santos_berthed", label: `桑托斯 · 在泊粮船 (${lu.santos?.berthed_vessels?.length || 0}艘)` },
+      ];
+      document.getElementById("lineupTabs").innerHTML = tabs.map(t =>
+        `<button class="tab-btn ${currentLineupTab === t.id ? "active" : ""}" onclick="switchLineupTab('${t.id}')">${t.label}</button>`
+      ).join("");
+
+      const box = document.getElementById("lineupBox");
+      if (currentLineupTab === "pgua_queue") {
+        const rows = lu.paranagua?.queue_vessels || [];
+        box.innerHTML = buildVesselTable(rows, [
+          ["阶段", r => r.stage],
+          ["泊位", r => r.berth],
+          ["船名", r => `<strong>${r.ship}</strong>`],
+          ["货种", r => catBadge(r.cat)],
+          ["计划吨位 (t)", r => Math.round(r.tons).toLocaleString(), true],
+          ["已等天数", r => r.wait_now != null ? `${r.wait_now.toFixed(1)} 天` : "-", true],
+        ]);
+      } else if (currentLineupTab === "pgua_berthed") {
+        const rows = [
+          ...(lu.paranagua?.berthed_vessels || []).map(r => ({ ...r, stage: "在泊装船" })),
+          ...(lu.paranagua?.announced_vessels || []).map(r => ({ ...r, stage: "预报待抵" })),
+        ];
+        box.innerHTML = buildVesselTable(rows, [
+          ["状态", r => r.stage],
+          ["泊位", r => r.berth],
+          ["船名", r => `<strong>${r.ship}</strong>`],
+          ["货种", r => catBadge(r.cat)],
+          ["计划吨位 (t)", r => Math.round(r.tons).toLocaleString(), true],
+          ["靠前实际等泊", r => r.actual_wait != null ? `${r.actual_wait.toFixed(1)} 天` : "-", true],
+        ]);
+      } else if (currentLineupTab === "santos_anchored") {
+        const rows = lu.santos?.anchored_vessels || [];
+        box.innerHTML = buildVesselTable(rows, [
+          ["船名", r => `<strong>${r.ship}</strong>`],
+          ["货种", r => catBadge(r.cat)],
+          ["原始货名", r => r.cargo],
+          ["目标码头", r => r.terminal || "-"],
+          ["吨位 (t)", r => Math.round(r.wt).toLocaleString(), true],
+          ["锚地已等", r => r.wait_d != null ? `${r.wait_d.toFixed(1)} 天` : "-", true],
+        ]);
+      } else {
+        const rows = lu.santos?.berthed_vessels || [];
+        box.innerHTML = buildVesselTable(rows, [
+          ["泊位/码头", r => r.berth],
+          ["船名", r => `<strong>${r.ship}</strong>`],
+          ["货种", r => catBadge(r.cat)],
+          ["出口装船 (t)", r => Math.round(r.wt).toLocaleString(), true],
+        ]);
+      }
+    }
+
+    function buildVesselTable(rows, cols) {
+      if (!rows.length) return '<div class="empty">暂无记录。</div>';
+      return `<table><thead><tr>${cols.map(c => `<th class="${c[2] ? "num" : ""}">${c[0]}</th>`).join("")}</tr></thead><tbody>` +
+        rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] ? "num" : ""}">${c[1](r)}</td>`).join("")}</tr>`).join("") +
+        `</tbody></table>`;
+    }
+
+    function switchLineupTab(id) {
+      currentLineupTab = id;
+      if (currentPayload) renderLineup(currentPayload);
+    }
+
+    function renderCorridors(data) {
+      const corr = data.weather?.corridors || [];
+      if (!corr.length) {
+        document.getElementById("corridorsBox").innerHTML = '<div class="empty">暂无走廊数据。</div>';
+        return;
+      }
+      let html = `<table><thead><tr>
+        <th>关键节点</th><th>走廊角色</th>
+        <th class="num">10天雨量</th><th class="num">干爽作业天</th>
+        <th class="num">最长连续干窗</th><th class="num">日均湿度</th>
+        <th>未来 10 天逐日节奏</th>
+      </tr></thead><tbody>`;
+      for (const c of corr) {
+        const strip = c.daily.map(d => {
+          const cls = lvClass(d.status);
+          const md = fmtDate(d.date);
+          return `<span class="${cls}" title="${md}: ${d.rain_mm}mm">${md.split("/")[1]}</span>`;
+        }).join("");
+        html += `<tr>
+          <td><strong>${c.name}</strong></td>
+          <td>${c.corridor}</td>
+          <td class="num">${c.total_rain_mm.toFixed(1)} mm</td>
+          <td class="num">${c.dry_days} / ${c.daily.length} 天</td>
+          <td class="num">${c.max_dry_streak} 天</td>
+          <td class="num">${Math.round(c.avg_rh)}%</td>
+          <td><div class="strip">${strip}</div></td>
+        </tr>`;
+      }
+      html += `</tbody></table>`;
+      document.getElementById("corridorsBox").innerHTML = html;
+    }
+
+    function renderCorexLog(logs) {
+      document.getElementById("corexMeta").textContent = `已自动归档 ${logs.length} 天实况样本`;
+      if (!logs.length) {
+        document.getElementById("corexBox").innerHTML = '<div class="empty">暂无实况归档记录。</div>';
+        return;
+      }
+      const rows = [...logs].reverse();
+      let html = `<table><thead><tr>
+        <th>统计窗口（巴西时间）</th>
+        <th class="num">粮泊均雨停 (CHUVA)</th><th class="num">粮泊最高雨停</th>
+        <th class="num">Open-Meteo 雨量</th><th class="num">显性≥0.5mm</th>
+        <th class="num">高湿毛毛雨</th><th class="num">合计风险h</th><th class="num">均湿</th>
+        <th>泊位明细</th>
+      </tr></thead><tbody>`;
+      for (const r of rows) {
+        const bTxt = (r.berths || []).map(b => `${b.berth}(${b.products}): ${b.chuva_hours}h`).join("；");
+        html += `<tr>
+          <td>${r.window_start} ~ ${r.window_end.slice(11)}</td>
+          <td class="num"><strong>${r.grain_avg_chuva_h ?? "-"} h</strong></td>
+          <td class="num">${r.grain_max_chuva_h ?? "-"} h</td>
+          <td class="num">${r.om_rain_mm} mm</td>
+          <td class="num">${r.om_h_ge_05} h</td>
+          <td class="num">${r.om_h_humid_drizzle} h</td>
+          <td class="num"><strong>${r.om_h_risk_total} h</strong></td>
+          <td class="num">${r.om_avg_rh}%</td>
+          <td style="white-space:normal;min-width:260px;font-size:12px;color:#475569">${bTxt}</td>
+        </tr>`;
+      }
+      html += `</tbody></table>`;
+      document.getElementById("corexBox").innerHTML = html;
+    }
+
+    async function loadDate(dateStr) {
+      const res = await fetch(`data/${dateStr}.json?t=${Date.now()}`);
+      currentPayload = await res.json();
+      document.getElementById("topMeta").textContent =
+        `报告日期：${currentPayload.date_label}  |  生成时间：${currentPayload.generated_at || "-"}  |  数据：Open-Meteo + Santos APS + Paranaguá COREX`;
+      renderKpis(currentPayload);
+      renderPortsWeather(currentPayload);
+      renderCharts(currentPayload);
+      renderLineup(currentPayload);
+      renderCorridors(currentPayload);
+    }
+
+    async function init() {
+      const datesRes = await fetch(`data/dates.json?t=${Date.now()}`);
+      const datesInfo = await datesRes.json();
+      const sel = document.getElementById("dateSelect");
+      const dates = datesInfo.dates || [];
+      sel.innerHTML = dates.map(d => `<option value="${d}">${d}</option>`).join("");
+      sel.addEventListener("change", (e) => loadDate(e.target.value));
+      if (dates.length) await loadDate(dates[0]);
+
+      try {
+        const corexRes = await fetch(`data/corex_rain_log.json?t=${Date.now()}`);
+        if (corexRes.ok) renderCorexLog(await corexRes.json());
+      } catch (e) {}
+    }
+
+    init();
+  </script>
+</body>
+</html>

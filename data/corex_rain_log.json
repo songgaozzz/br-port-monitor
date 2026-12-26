@@ -1,0 +1,131 @@
+[
+  {
+    "window_start": "2026-12-16 07:00",
+    "window_end": "2026-12-17 07:00",
+    "report_key": "20261216_20261217",
+    "berths": [
+      {
+        "berth": "BERÇO 201",
+        "ship": "TOMINI SYMPHONY",
+        "products": "MILHO",
+        "chuva_hours": 19.1
+      },
+      {
+        "berth": "BERÇO 212",
+        "ship": "AQUAVITA JOURNEY",
+        "products": "TRIGO",
+        "chuva_hours": 17.42
+      },
+      {
+        "berth": "BERÇO 213",
+        "ship": "RICHLY",
+        "products": "SOJA",
+        "chuva_hours": 17.17
+      },
+      {
+        "berth": "BERÇO 214",
+        "ship": "EMERALD PUTUO",
+        "products": "SOJA/FARELO",
+        "chuva_hours": 15.25
+      }
+    ],
+    "grain_avg_chuva_h": 17.23,
+    "grain_max_chuva_h": 19.1,
+    "soy_avg_chuva_h": 16.21,
+    "om_hours": 24,
+    "om_rain_mm": 13.9,
+    "om_h_ge_05": 6,
+    "om_h_ge_02": 17,
+    "om_h_humid_drizzle": 13,
+    "om_h_risk_total": 19,
+    "om_avg_rh": 91.6,
+    "pdf_path": "C:\\Users\\52771\\OneDrive\\Grok Depository\\产地天气预报\\_runner\\data\\appa_corex\\raw\\corex_20261216_20261217.pdf",
+    "archived_at": "2026-12-18T07:19:15Z"
+  },
+  {
+    "window_start": "2026-12-22 07:00",
+    "window_end": "2026-12-23 07:00",
+    "report_key": "20261222_20261223",
+    "berths": [
+      {
+        "berth": "BERÇO 201",
+        "ship": "SERELINA",
+        "products": "SOJA",
+        "chuva_hours": 0.0
+      },
+      {
+        "berth": "BERÇO 212",
+        "ship": "ELITE DIVA",
+        "products": "MILHO",
+        "chuva_hours": 0.0
+      },
+      {
+        "berth": "BERÇO 213",
+        "ship": "HUDSON TRADER",
+        "products": "SOJA",
+        "chuva_hours": 0.0
+      },
+      {
+        "berth": "BERÇO 214",
+        "ship": "KLEO OLDENDORFF",
+        "products": "SOJA/FARELO",
+        "chuva_hours": 0.0
+      }
+    ],
+    "grain_avg_chuva_h": 0.0,
+    "grain_max_chuva_h": 0.0,
+    "soy_avg_chuva_h": 0.0,
+    "om_hours": 24,
+    "om_rain_mm": 0.0,
+    "om_h_ge_05": 0,
+    "om_h_ge_02": 0,
+    "om_h_humid_drizzle": 0,
+    "om_h_risk_total": 0,
+    "om_avg_rh": 87.7,
+    "pdf_path": "C:\\Users\\52771\\OneDrive\\Grok Depository\\产地天气预报\\_runner\\data\\appa_corex\\raw\\corex_20261222_20261223.pdf",
+    "archived_at": "2026-12-24T09:31:27Z"
+  },
+  {
+    "window_start": "2026-12-24 07:00",
+    "window_end": "2026-12-25 07:00",
+    "report_key": "20261224_20261225",
+    "berths": [
+      {
+        "berth": "BERÇO 201",
+        "ship": "SERELINA",
+        "products": "SOJA",
+        "chuva_hours": 0.0
+      },
+      {
+        "berth": "BERÇO 212",
+        "ship": "ELITE DIVA",
+        "products": "MILHO",
+        "chuva_hours": 0.0
+      },
+      {
+        "berth": "BERÇO 213",
+        "ship": "NIKI",
+        "products": "MILHO",
+        "chuva_hours": 0.0
+      },
+      {
+        "berth": "BERÇO 214",
+        "ship": "CAPE GRECO",
+        "products": "SOJA/FARELO",
+        "chuva_hours": 0.0
+      }
+    ],
+    "grain_avg_chuva_h": 0.0,
+    "grain_max_chuva_h": 0.0,
+    "soy_avg_chuva_h": 0.0,
+    "om_hours": 24,
+    "om_rain_mm": 2.9,
+    "om_h_ge_05": 1,
+    "om_h_ge_02": 4,
+    "om_h_humid_drizzle": 3,
+    "om_h_risk_total": 4,
+    "om_avg_rh": 79.8,
+    "pdf_path": "C:\\Users\\52771\\OneDrive\\Grok Depository\\产地天气预报\\_runner\\data\\appa_corex\\raw\\corex_20261224_20261225.pdf",
+    "archived_at": "2026-12-26T07:08:41Z"
+  }
+]
