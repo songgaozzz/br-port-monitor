@@ -1,0 +1,268 @@
+{
+  "generated_at": "2026-12-26 16:06",
+  "metar_60d": {
+    "window_start": "2026-10-27",
+    "window_end": "2026-12-25",
+    "lookback_days": 60,
+    "ports": [
+      {
+        "key": "santos",
+        "label": "桑托斯 (SBST)",
+        "icao": "SBST",
+        "matched_hours": 649,
+        "metar_rain_hours": 99,
+        "om_05_hours": 119,
+        "om_02_hours": 212,
+        "ratio_05": 1.2,
+        "ratio_02": 2.14,
+        "daily_corr": 0.65,
+        "daily_mae_h": 1.46,
+        "wet_day_recall_pct": 80.0,
+        "wet_day_precision_pct": 72.7
+      },
+      {
+        "key": "sfs",
+        "label": "圣弗朗西斯科/巴拉那瓜片区 (SBJV)",
+        "icao": "SBJV",
+        "matched_hours": 1067,
+        "metar_rain_hours": 229,
+        "om_05_hours": 197,
+        "om_02_hours": 340,
+        "ratio_05": 0.86,
+        "ratio_02": 1.48,
+        "daily_corr": 0.62,
+        "daily_mae_h": 2.2,
+        "wet_day_recall_pct": 71.4,
+        "wet_day_precision_pct": 83.3
+      },
+      {
+        "key": "riogrande",
+        "label": "里奥格兰德周边 (SBPK)",
+        "icao": "SBPK",
+        "matched_hours": 891,
+        "metar_rain_hours": 47,
+        "om_05_hours": 51,
+        "om_02_hours": 91,
+        "ratio_05": 1.09,
+        "ratio_02": 1.94,
+        "daily_corr": 0.6,
+        "daily_mae_h": 0.78,
+        "wet_day_recall_pct": 54.5,
+        "wet_day_precision_pct": 75.0
+      },
+      {
+        "key": "barcarena",
+        "label": "巴卡雷纳/贝伦 (SBBE)",
+        "icao": "SBBE",
+        "matched_hours": 1416,
+        "metar_rain_hours": 74,
+        "om_05_hours": 146,
+        "om_02_hours": 267,
+        "ratio_05": 1.97,
+        "ratio_02": 3.61,
+        "daily_corr": 0.42,
+        "daily_mae_h": 1.53,
+        "wet_day_recall_pct": 87.0,
+        "wet_day_precision_pct": 40.8
+      },
+      {
+        "key": "itaqui",
+        "label": "伊塔基/圣路易斯 (SBSL)",
+        "icao": "SBSL",
+        "matched_hours": 1416,
+        "metar_rain_hours": 7,
+        "om_05_hours": 120,
+        "om_02_hours": 205,
+        "ratio_05": 17.14,
+        "ratio_02": 29.29,
+        "daily_corr": 0.31,
+        "daily_mae_h": 1.92,
+        "wet_day_recall_pct": 100.0,
+        "wet_day_precision_pct": 3.3
+      }
+    ]
+  },
+  "corex_berth": {
+    "sample_count": 3,
+    "calibration_ready": false,
+    "samples": [
+      {
+        "report_key": "20261224_20261225",
+        "window": "2026-12-24 07:00 ~ 07:00",
+        "actual_grain_avg_h": 0.0,
+        "actual_grain_max_h": 0.0,
+        "om_rain_mm": 2.9,
+        "om_h_ge_05": 1,
+        "om_h_humid_drizzle": 3,
+        "om_h_risk_total": 4,
+        "om_h_ge_02": 4,
+        "err_ge_05": 1.0,
+        "err_risk_total": 4.0
+      },
+      {
+        "report_key": "20261222_20261223",
+        "window": "2026-12-22 07:00 ~ 07:00",
+        "actual_grain_avg_h": 0.0,
+        "actual_grain_max_h": 0.0,
+        "om_rain_mm": 0.0,
+        "om_h_ge_05": 0,
+        "om_h_humid_drizzle": 0,
+        "om_h_risk_total": 0,
+        "om_h_ge_02": 0,
+        "err_ge_05": 0.0,
+        "err_risk_total": 0.0
+      },
+      {
+        "report_key": "20261216_20261217",
+        "window": "2026-12-16 07:00 ~ 07:00",
+        "actual_grain_avg_h": 17.23,
+        "actual_grain_max_h": 19.1,
+        "om_rain_mm": 13.9,
+        "om_h_ge_05": 6,
+        "om_h_humid_drizzle": 13,
+        "om_h_risk_total": 19,
+        "om_h_ge_02": 17,
+        "err_ge_05": -11.23,
+        "err_risk_total": 1.77
+      }
+    ],
+    "metrics": {
+      "mae_ge_05_h": 4.08,
+      "bias_ge_05_h": -3.41,
+      "mae_risk_total_h": 1.92,
+      "bias_risk_total_h": 1.92,
+      "mae_ge_02_h": 1.41,
+      "tier_hit_05": "3/3",
+      "tier_hit_risk": "3/3"
+    }
+  },
+  "lead_time": {
+    "total_evals": 6,
+    "summary_by_lead": {
+      "D-1": {
+        "count": 6,
+        "mae_rh": 1.33,
+        "exact_hit_pct": 33.3,
+        "wet_dry_hit_pct": 50.0
+      }
+    },
+    "records": [
+      {
+        "issue_date": "2026-12-24",
+        "target_date": "2026-12-25",
+        "lead_days": 1,
+        "port_key": "sfs",
+        "port_name": "圣弗朗西斯科",
+        "fcst_rh": 0,
+        "fcst_mm": 0.0,
+        "fcst_lvl": "🟢",
+        "act_rh": 3,
+        "act_mm": 7.2,
+        "act_lvl": "🟡",
+        "lvl_exact_match": false,
+        "risk_match": false,
+        "err_rh": -3
+      },
+      {
+        "issue_date": "2026-12-24",
+        "target_date": "2026-12-25",
+        "lead_days": 1,
+        "port_key": "santos",
+        "port_name": "桑托斯",
+        "fcst_rh": 0,
+        "fcst_mm": 0.0,
+        "fcst_lvl": "🟢",
+        "act_rh": 0,
+        "act_mm": 0.7,
+        "act_lvl": "🟢",
+        "lvl_exact_match": true,
+        "risk_match": true,
+        "err_rh": 0
+      },
+      {
+        "issue_date": "2026-12-24",
+        "target_date": "2026-12-25",
+        "lead_days": 1,
+        "port_key": "riogrande",
+        "port_name": "里奥格兰德",
+        "fcst_rh": 11,
+        "fcst_mm": 26.4,
+        "fcst_lvl": "🔴",
+        "act_rh": 11,
+        "act_mm": 28.8,
+        "act_lvl": "🔴",
+        "lvl_exact_match": true,
+        "risk_match": true,
+        "err_rh": 0
+      },
+      {
+        "issue_date": "2026-12-24",
+        "target_date": "2026-12-25",
+        "lead_days": 1,
+        "port_key": "paranagua",
+        "port_name": "巴拉那瓜",
+        "fcst_rh": 0,
+        "fcst_mm": 0.1,
+        "fcst_lvl": "🟢",
+        "act_rh": 1,
+        "act_mm": 2.9,
+        "act_lvl": "🟡",
+        "lvl_exact_match": false,
+        "risk_match": false,
+        "err_rh": -1
+      },
+      {
+        "issue_date": "2026-12-24",
+        "target_date": "2026-12-25",
+        "lead_days": 1,
+        "port_key": "itaqui",
+        "port_name": "伊塔基",
+        "fcst_rh": 5,
+        "fcst_mm": 4.2,
+        "fcst_lvl": "🔴",
+        "act_rh": 2,
+        "act_mm": 2.4,
+        "act_lvl": "🟡",
+        "lvl_exact_match": false,
+        "risk_match": true,
+        "err_rh": 3
+      },
+      {
+        "issue_date": "2026-12-24",
+        "target_date": "2026-12-25",
+        "lead_days": 1,
+        "port_key": "barcarena",
+        "port_name": "巴卡雷纳",
+        "fcst_rh": 1,
+        "fcst_mm": 1.4,
+        "fcst_lvl": "🟢",
+        "act_rh": 2,
+        "act_mm": 2.7,
+        "act_lvl": "🟡",
+        "lvl_exact_match": false,
+        "risk_match": false,
+        "err_rh": -1
+      }
+    ]
+  },
+  "congestion_history": [
+    {
+      "date": "2026-12-24",
+      "pgua_queue_tons_10k": null,
+      "pgua_med_wait_d": null,
+      "santos_anchored_tons_10k": null,
+      "santos_med_wait_d": null,
+      "pgua_fcst_d0_rh": 0,
+      "santos_fcst_d0_rh": 0
+    },
+    {
+      "date": "2026-12-26",
+      "pgua_queue_tons_10k": 69.64,
+      "pgua_med_wait_d": 15.1,
+      "santos_anchored_tons_10k": 112.45,
+      "santos_med_wait_d": 3.3,
+      "pgua_fcst_d0_rh": 1,
+      "santos_fcst_d0_rh": 0
+    }
+  ]
+}

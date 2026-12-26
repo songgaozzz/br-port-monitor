@@ -198,6 +198,38 @@
       border-color: #1d4ed8;
     }
 
+    .bt-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .bt-kpi {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .bt-kpi .k { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .bt-kpi .v { font-size: 18px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+    .bt-kpi .s { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .bt-note {
+      background: #f8fafc;
+      border-left: 3px solid #3b82f6;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      color: #334155;
+      margin-bottom: 12px;
+      border-radius: 0 6px 6px 0;
+    }
+    .bt-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
     .charts-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
@@ -330,10 +362,18 @@
 
     <section class="card">
       <div class="card-hd">
-        <h2>五、巴拉那瓜 COREX 官方实况归档台账（真实 CHUVA 雨停 vs Open-Meteo）</h2>
-        <span class="meta" id="corexMeta"></span>
+        <h2>五、自动回测与准度验证（METAR 60天 + COREX 码头停装 + 历史预报核验）</h2>
+        <span class="meta" id="btMeta">正在加载回测结果...</span>
       </div>
-      <div class="card-bd" id="corexBox"></div>
+      <div class="card-bd">
+        <div class="tabs" id="btTabs">
+          <button class="tab-btn active" data-bt="metar">60天 METAR 准度</button>
+          <button class="tab-btn" data-bt="corex">COREX 码头停装回测</button>
+          <button class="tab-btn" data-bt="lead">历史期次 D-1/D-3/D-7 核验</button>
+          <button class="tab-btn" data-bt="cong">拥堵与降雨时序</button>
+        </div>
+        <div id="btBox"><div class="empty">正在加载回测数据...</div></div>
+      </div>
     </section>
   </main>
 
@@ -582,36 +622,194 @@
       document.getElementById("corridorsBox").innerHTML = html;
     }
 
-    function renderCorexLog(logs) {
-      document.getElementById("corexMeta").textContent = `已自动归档 ${logs.length} 天实况样本`;
-      if (!logs.length) {
-        document.getElementById("corexBox").innerHTML = '<div class="empty">暂无实况归档记录。</div>';
-        return;
-      }
-      const rows = [...logs].reverse();
-      let html = `<table><thead><tr>
-        <th>统计窗口（巴西时间）</th>
-        <th class="num">粮泊均雨停 (CHUVA)</th><th class="num">粮泊最高雨停</th>
-        <th class="num">Open-Meteo 雨量</th><th class="num">显性≥0.5mm</th>
-        <th class="num">高湿毛毛雨</th><th class="num">合计风险h</th><th class="num">均湿</th>
-        <th>泊位明细</th>
+    let backtestData = null;
+    let corexRawLogs = [];
+    let activeBtTab = "metar";
+
+    function fmtSigned(v, suffix = "h") {
+      if (v === null || v === undefined || Number.isNaN(v)) return "-";
+      const sign = v > 0 ? "+" : "";
+      return `${sign}${Number(v).toFixed(2)}${suffix}`;
+    }
+
+    function fmtVal(v, suffix = "", digits = null) {
+      if (v === null || v === undefined || Number.isNaN(v)) return "-";
+      const num = digits !== null ? Number(v).toFixed(digits) : v;
+      return `${num}${suffix}`;
+    }
+
+    function lvlBadge(lv) {
+      if (!lv) return "-";
+      const cls = lv === "红" ? "lv-red" : lv === "黄" ? "lv-yellow" : "lv-green";
+      return `<span class="bt-pill ${cls}">${lv}</span>`;
+    }
+
+    function renderBtMetar(m) {
+      const ports = m?.ports || [];
+      if (!ports.length) return '<div class="empty">暂无 60 天 METAR 对比数据。</div>';
+      const validCorrs = ports.map(p => p.daily_corr).filter(v => typeof v === "number");
+      const bestPort = [...ports].sort((a, b) => (b.daily_corr ?? -1) - (a.daily_corr ?? -1))[0];
+      const overPort = [...ports].sort((a, b) => (b.ratio_05 ?? 0) - (a.ratio_05 ?? 0))[0];
+      let html = `<div class="bt-note">
+        回测窗口：<strong>${m.window_start || "-"} ~ ${m.window_end || "-"}</strong>（自动滚动 60 天对齐 <strong>METAR 地面降水报文 RA/DZ/TS</strong> 与 Open-Meteo 逐小时降雨）。
+        ${bestPort ? `日相关最高为 <strong>${bestPort.label}</strong>（r=${bestPort.daily_corr}，湿日召回 ${bestPort.wet_day_recall_pct}%）；` : ""}
+        ${overPort && overPort.ratio_05 >= 3 ? `<strong>${overPort.label}(${overPort.icao})</strong> 实况仅录得 ${overPort.metar_rain_hours}h 降水而模型偏高估（倍率 ${overPort.ratio_05}x），说明北弧旱季末期对流空报较多，研判需结合实况交叉验证。` : ""}
+      </div>`;
+      html += `<table><thead><tr>
+        <th>港口</th><th>ICAO</th><th class="num">对齐小时</th>
+        <th class="num">METAR实况雨时</th><th class="num">模型≥0.5mm</th><th class="num">模型≥0.2mm</th>
+        <th class="num">小时倍率(0.5/实况)</th><th class="num">日相关 r</th><th class="num">日MAE</th>
+        <th class="num">湿日召回率</th><th class="num">湿日精确率</th>
       </tr></thead><tbody>`;
-      for (const r of rows) {
-        const bTxt = (r.berths || []).map(b => `${b.berth}(${b.products}): ${b.chuva_hours}h`).join("；");
+      for (const p of ports) {
+        const corrCls = p.daily_corr >= 0.55 ? "lv-green" : p.daily_corr >= 0.35 ? "lv-yellow" : "lv-red";
+        const ratioCls = (p.ratio_05 >= 0.6 && p.ratio_05 <= 1.6) ? "lv-green" : (p.ratio_05 <= 2.5 ? "lv-yellow" : "lv-red");
         html += `<tr>
-          <td>${r.window_start} ~ ${r.window_end.slice(11)}</td>
-          <td class="num"><strong>${r.grain_avg_chuva_h ?? "-"} h</strong></td>
-          <td class="num">${r.grain_max_chuva_h ?? "-"} h</td>
-          <td class="num">${r.om_rain_mm} mm</td>
-          <td class="num">${r.om_h_ge_05} h</td>
-          <td class="num">${r.om_h_humid_drizzle} h</td>
-          <td class="num"><strong>${r.om_h_risk_total} h</strong></td>
-          <td class="num">${r.om_avg_rh}%</td>
-          <td style="white-space:normal;min-width:260px;font-size:12px;color:#475569">${bTxt}</td>
+          <td><strong>${p.label}</strong></td>
+          <td>${p.icao}</td>
+          <td class="num">${p.matched_hours ?? "-"}</td>
+          <td class="num"><strong>${p.metar_rain_hours ?? "-"} h</strong></td>
+          <td class="num">${p.om_05_hours ?? "-"} h</td>
+          <td class="num">${p.om_02_hours ?? "-"} h</td>
+          <td class="num"><span class="bt-pill ${ratioCls}">${fmtVal(p.ratio_05, "x")}</span></td>
+          <td class="num"><span class="bt-pill ${corrCls}">${fmtVal(p.daily_corr)}</span></td>
+          <td class="num">${fmtVal(p.daily_mae_h, " h")}</td>
+          <td class="num">${fmtVal(p.wet_day_recall_pct, "%")}</td>
+          <td class="num">${fmtVal(p.wet_day_precision_pct, "%")}</td>
         </tr>`;
       }
       html += `</tbody></table>`;
-      document.getElementById("corexBox").innerHTML = html;
+      return html;
+    }
+
+    function renderBtCorex(cb) {
+      const samples = cb?.samples || [];
+      const met = cb?.metrics || {};
+      if (!samples.length) return '<div class="empty">暂无 COREX 码头实况回测样本。</div>';
+      const berthMap = new Map();
+      for (const raw of corexRawLogs) {
+        const k = `${raw.window_start} ~ ${String(raw.window_end || "").slice(11)}`;
+        berthMap.set(k, (raw.berths || []).map(b => `${b.berth}(${b.products}): ${b.chuva_hours}h`).join("；"));
+      }
+      let html = `<div class="bt-kpis">
+        <div class="bt-kpi"><div class="k">COREX 对齐窗口数</div><div class="v">${cb.sample_count ?? samples.length} 期</div><div class="s">${cb.calibration_ready ? "已达拟合阈值，可自动校准" : "样本积累中（≥15期开启自动拟合）"}</div></div>
+        <div class="bt-kpi"><div class="k">仅显性≥0.5mm 误差</div><div class="v">MAE ${fmtVal(met.mae_ge_05_h, "h")}</div><div class="s">Bias ${fmtSigned(met.bias_ge_05_h)} · 命中 ${met.tier_hit_05 || "-"}</div></div>
+        <div class="bt-kpi"><div class="k">含 +N湿 风险口径误差</div><div class="v">MAE ${fmtVal(met.mae_risk_total_h, "h")}</div><div class="s">Bias ${fmtSigned(met.bias_risk_total_h)} · 命中 ${met.tier_hit_risk || "-"}</div></div>
+        <div class="bt-kpi"><div class="k">≥0.2mm 细雨口径</div><div class="v">MAE ${fmtVal(met.mae_ge_02_h, "h")}</div><div class="s">验证高湿弱降水对粮食止装的影响</div></div>
+      </div>`;
+      html += `<div class="bt-note">对比巴拉那瓜港务局（APPA COREX）官方 <strong>CHUVA 雨停工时</strong> 与模型同窗口小时数据：加入高湿毛毛雨（+N湿）后，平均绝对误差由 <strong>${fmtVal(met.mae_ge_05_h, "h")}</strong> 降至 <strong>${fmtVal(met.mae_risk_total_h, "h")}</strong>。</div>`;
+      html += `<table><thead><tr>
+        <th>期次</th><th>统计窗口（巴西时间）</th>
+        <th class="num">粮泊均雨停(实况)</th><th class="num">粮泊最高雨停</th>
+        <th class="num">OM雨量</th><th class="num">显性≥0.5mm</th>
+        <th class="num">高湿毛毛雨</th><th class="num">合计风险h</th>
+        <th class="num">≥0.2mm</th><th class="num">显性误差</th><th class="num">风险口径误差</th>
+        <th>泊位明细</th>
+      </tr></thead><tbody>`;
+      for (const s of [...samples].reverse()) {
+        const bTxt = berthMap.get(s.window) || "-";
+        html += `<tr>
+          <td>${s.report_key || "-"}</td>
+          <td>${s.window || "-"}</td>
+          <td class="num"><strong>${fmtVal(s.actual_grain_avg_h, " h")}</strong></td>
+          <td class="num">${fmtVal(s.actual_grain_max_h, " h")}</td>
+          <td class="num">${fmtVal(s.om_rain_mm, " mm")}</td>
+          <td class="num">${fmtVal(s.om_h_ge_05, " h")}</td>
+          <td class="num">${fmtVal(s.om_h_humid_drizzle, " h")}</td>
+          <td class="num"><strong>${fmtVal(s.om_h_risk_total, " h")}</strong></td>
+          <td class="num">${fmtVal(s.om_h_ge_02, " h")}</td>
+          <td class="num">${fmtSigned(s.err_ge_05)}</td>
+          <td class="num"><strong>${fmtSigned(s.err_risk_total)}</strong></td>
+          <td style="white-space:normal;min-width:240px;font-size:12px;color:#475569">${bTxt}</td>
+        </tr>`;
+      }
+      html += `</tbody></table>`;
+      return html;
+    }
+
+    function renderBtLead(lt) {
+      const records = lt?.records || [];
+      const sum = lt?.summary_by_lead || {};
+      const keys = Object.keys(sum).sort((a, b) => parseInt(a.replace(/\D/g, "") || "0", 10) - parseInt(b.replace(/\D/g, "") || "0", 10));
+      if (!records.length) {
+        return '<div class="empty">历史已发布期次刚启动沉淀，当存在昨日及以上发布的预测目标日时，将自动按 D-1 / D-2 / D-3 / D-5 / D-7 对账实况并显示在这里。</div>';
+      }
+      let html = `<div class="bt-kpis">`;
+      for (const k of keys) {
+        const it = sum[k];
+        html += `<div class="bt-kpi">
+          <div class="k">${k} 提前期（${it.count} 次核验）</div>
+          <div class="v">MAE ${fmtVal(it.mae_rh, "h")}</div>
+          <div class="s">等级精确 ${fmtVal(it.exact_hit_pct, "%")} · 风险一致 ${fmtVal(it.wet_dry_hit_pct, "%")}</div>
+        </div>`;
+      }
+      html += `</div>`;
+      html += `<table><thead><tr>
+        <th>发布日</th><th>目标日</th><th>提前期</th><th>港口</th>
+        <th class="num">预报雨时/雨量</th><th>预报等级</th>
+        <th class="num">实况雨时/雨量</th><th>实况等级</th>
+        <th class="num">雨时误差</th><th>等级命中</th><th>风险一致</th>
+      </tr></thead><tbody>`;
+      for (const r of records) {
+        html += `<tr>
+          <td>${r.issue_date}</td>
+          <td>${r.target_date}</td>
+          <td><strong>${r.lead_days}</strong></td>
+          <td>${r.port_name}</td>
+          <td class="num">${r.fcst_rh}h / ${fmtVal(r.fcst_mm, "mm")}</td>
+          <td>${lvlBadge(r.fcst_lvl)}</td>
+          <td class="num">${r.act_rh}h / ${fmtVal(r.act_mm, "mm")}</td>
+          <td>${lvlBadge(r.act_lvl)}</td>
+          <td class="num">${fmtSigned(r.err_rh)}</td>
+          <td>${r.lvl_exact_match ? '<span class="bt-pill lv-green">命中</span>' : '<span class="bt-pill lv-yellow">偏差</span>'}</td>
+          <td>${r.risk_match ? '<span class="bt-pill lv-green">一致</span>' : '<span class="bt-pill lv-red">错判</span>'}</td>
+        </tr>`;
+      }
+      html += `</tbody></table>`;
+      return html;
+    }
+
+    function renderBtCongestion(rows) {
+      const list = rows || [];
+      if (!list.length) return '<div class="empty">暂无拥堵与降雨时序记录。</div>';
+      let html = `<div class="bt-note">按发布日沉淀双港（Paranaguá COREX 排队 + Santos APS 锚泊）运力与当日预报降雨，随每日运行自动拉长时序以验证降雨对等泊天数的滞后冲击。</div>`;
+      html += `<table><thead><tr>
+        <th>日期</th>
+        <th class="num">巴拉那瓜排队(万吨)</th><th class="num">巴拉那瓜中位等泊</th><th class="num">巴拉那瓜D0雨时</th>
+        <th class="num">桑托斯锚泊(万吨)</th><th class="num">桑托斯中位等泊</th><th class="num">桑托斯D0雨时</th>
+      </tr></thead><tbody>`;
+      for (const r of [...list].reverse()) {
+        html += `<tr>
+          <td><strong>${r.date}</strong></td>
+          <td class="num">${fmtVal(r.pgua_queue_tons_10k, " 万t")}</td>
+          <td class="num">${fmtVal(r.pgua_med_wait_d, " 天")}</td>
+          <td class="num">${fmtVal(r.pgua_fcst_d0_rh, " h")}</td>
+          <td class="num">${fmtVal(r.santos_anchored_tons_10k, " 万t")}</td>
+          <td class="num">${fmtVal(r.santos_med_wait_d, " 天")}</td>
+          <td class="num">${fmtVal(r.santos_fcst_d0_rh, " h")}</td>
+        </tr>`;
+      }
+      html += `</tbody></table>`;
+      return html;
+    }
+
+    function renderBacktestView() {
+      const box = document.getElementById("btBox");
+      if (!backtestData) {
+        box.innerHTML = '<div class="empty">回测数据尚未生成。</div>';
+        return;
+      }
+      const metaParts = [];
+      if (backtestData.metar_60d?.ports?.length) metaParts.push(`METAR ${backtestData.metar_60d.ports.length}港60天`);
+      if (backtestData.corex_berth) metaParts.push(`COREX ${backtestData.corex_berth.sample_count || 0}样本`);
+      if (backtestData.lead_time) metaParts.push(`历史核验 ${backtestData.lead_time.total_evals || 0}条`);
+      if (backtestData.generated_at) metaParts.push(`更新 ${backtestData.generated_at}`);
+      document.getElementById("btMeta").textContent = metaParts.join("  |  ");
+
+      if (activeBtTab === "metar") box.innerHTML = renderBtMetar(backtestData.metar_60d);
+      else if (activeBtTab === "corex") box.innerHTML = renderBtCorex(backtestData.corex_berth);
+      else if (activeBtTab === "lead") box.innerHTML = renderBtLead(backtestData.lead_time);
+      else box.innerHTML = renderBtCongestion(backtestData.congestion_history);
     }
 
     async function loadDate(dateStr) {
@@ -627,6 +825,14 @@
     }
 
     async function init() {
+      document.getElementById("btTabs").addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn[data-bt]");
+        if (!btn) return;
+        activeBtTab = btn.dataset.bt;
+        document.querySelectorAll("#btTabs .tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderBacktestView();
+      });
+
       const datesRes = await fetch(`data/dates.json?t=${Date.now()}`);
       const datesInfo = await datesRes.json();
       const sel = document.getElementById("dateSelect");
@@ -636,9 +842,16 @@
       if (dates.length) await loadDate(dates[0]);
 
       try {
-        const corexRes = await fetch(`data/corex_rain_log.json?t=${Date.now()}`);
-        if (corexRes.ok) renderCorexLog(await corexRes.json());
-      } catch (e) {}
+        const [corexRes, btRes] = await Promise.all([
+          fetch(`data/corex_rain_log.json?t=${Date.now()}`),
+          fetch(`data/backtest.json?t=${Date.now()}`)
+        ]);
+        if (corexRes.ok) corexRawLogs = await corexRes.json();
+        if (btRes.ok) backtestData = await btRes.json();
+        renderBacktestView();
+      } catch (e) {
+        document.getElementById("btBox").innerHTML = '<div class="empty">回测数据加载失败，请稍后刷新重试。</div>';
+      }
     }
 
     init();

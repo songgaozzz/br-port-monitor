@@ -1,7 +1,7 @@
 {
   "date": "20261226",
   "date_label": "2026-12-26",
-  "generated_at": "2026-12-26 15:56 CST",
+  "generated_at": "2026-12-26 16:06 CST",
   "weather": {
     "ports": [
       {
@@ -1232,7 +1232,7 @@
   },
   "lineup": {
     "paranagua": {
-      "emissao": "Emissão: 26/12/2026 04:56",
+      "emissao": "Emissão: 26/12/2026 05:06",
       "queue_count": 11,
       "queue_tons_10k": 69.64,
       "queue_median_wait_d": 15.1,
@@ -1264,7 +1264,7 @@
           "berth": "213",
           "cat": "豆粕",
           "tons": 63833.0,
-          "wait_now": 6.1,
+          "wait_now": 6.2,
           "actual_wait": null,
           "port_stay": null
         },
@@ -1334,7 +1334,7 @@
           "berth": "212",
           "cat": "玉米",
           "tons": 70000.0,
-          "wait_now": 2.9,
+          "wait_now": 3.0,
           "actual_wait": null,
           "port_stay": null
         },
@@ -1355,7 +1355,7 @@
           "berth": "212",
           "cat": "豆粕",
           "tons": 66500.0,
-          "wait_now": 26.71389168081019,
+          "wait_now": 26.721059664131943,
           "actual_wait": 26.2,
           "port_stay": null
         },
@@ -1364,7 +1364,7 @@
           "berth": "213",
           "cat": "玉米",
           "tons": 77000.0,
-          "wait_now": 4.934725014143519,
+          "wait_now": 4.941892997465278,
           "actual_wait": 2.4,
           "port_stay": null
         },
@@ -1373,7 +1373,7 @@
           "berth": "214",
           "cat": "豆粕",
           "tons": 67000.0,
-          "wait_now": 31.85139168081019,
+          "wait_now": 31.858559664131942,
           "actual_wait": 28.3,
           "port_stay": null
         }
@@ -1484,7 +1484,7 @@
       "anchored_count": 17,
       "anchored_tons_10k": 112.45,
       "median_wait_d": 3.3,
-      "berthed_count": 6,
+      "berthed_count": 5,
       "sugar_count": 8,
       "anchored_vessels": [
         {
@@ -1654,12 +1654,6 @@
           "cat": "玉米",
           "wt": 70000.0,
           "berth": "CUTRALE"
-        },
-        {
-          "ship": "NORD SATURN",
-          "cat": "玉米",
-          "wt": 66000.0,
-          "berth": "TEG"
         }
       ]
     }
