@@ -181,6 +181,131 @@ def _find_latest_aps_combo() -> tuple[Path, str] | tuple[None, None]:
     return p, label
 
 
+def _fmt_md(d_str: str) -> str:
+    return f"{int(d_str[5:7])}/{int(d_str[8:10])}"
+
+
+def _signed(v: float | int, digits: int = 0) -> str:
+    if digits > 0:
+        return f"+{v:.{digits}f}" if v > 0 else f"{v:.{digits}f}"
+    return f"+{int(v)}" if v > 0 else f"{int(v)}"
+
+
+def _compute_forecast_changes(date_label: str, weather: dict | None, lineup: dict | None) -> dict:
+    """对比上一期快照，计算共同目标日的港口/走廊预报变化及双港排船变化。"""
+    prev_files = sorted([p for p in DATA_DIR.glob("????-??-??.json") if p.stem < date_label], reverse=True)
+    if not prev_files:
+        return {"has_prev": False}
+
+    prev_path = prev_files[0]
+    prev_date = prev_path.stem
+    prev_snap = json.loads(prev_path.read_text(encoding="utf-8"))
+
+    port_rows: list[dict] = []
+    flip_count_ports = 0
+    if weather and weather.get("ports") and (prev_snap.get("weather") or {}).get("ports"):
+        prev_ports = {p["key"]: p for p in prev_snap["weather"]["ports"]}
+        for cp in weather["ports"]:
+            pp = prev_ports.get(cp["key"])
+            if not pp:
+                continue
+            p_days = {d["date"]: d for d in pp.get("daily") or []}
+            c_days = {d["date"]: d for d in cp.get("daily") or []}
+            common = sorted(set(p_days.keys()) & set(c_days.keys()))
+            if not common:
+                continue
+            p_rh = sum(p_days[d]["rain_hours"] for d in common)
+            c_rh = sum(c_days[d]["rain_hours"] for d in common)
+            p_risk = sum(p_days[d].get("risk_hours", p_days[d]["rain_hours"] + p_days[d].get("humid_drizzle_hours", 0)) for d in common)
+            c_risk = sum(c_days[d].get("risk_hours", c_days[d]["rain_hours"] + c_days[d].get("humid_drizzle_hours", 0)) for d in common)
+            p_mm = round(sum(p_days[d]["rain_mm"] for d in common), 1)
+            c_mm = round(sum(c_days[d]["rain_mm"] for d in common), 1)
+            flips = []
+            for d in common:
+                pl, cl = p_days[d]["level"], c_days[d]["level"]
+                if pl != cl:
+                    flips.append(
+                        f"{_fmt_md(d)} {pl}→{cl} ({p_days[d]['rain_hours']}h/{p_days[d]['rain_mm']:.1f}→{c_days[d]['rain_hours']}h/{c_days[d]['rain_mm']:.1f}mm)"
+                    )
+            if flips or abs(c_rh - p_rh) >= 2 or abs(c_mm - p_mm) >= 3.0:
+                flip_count_ports += 1
+            port_rows.append({
+                "name": cp["name"].split(" (")[0],
+                "window": f"{_fmt_md(common[0])}–{_fmt_md(common[-1])}({len(common)}天)",
+                "p_rh": p_rh, "c_rh": c_rh, "d_rh": c_rh - p_rh,
+                "p_risk": p_risk, "c_risk": c_risk, "d_risk": c_risk - p_risk,
+                "p_mm": p_mm, "c_mm": c_mm, "d_mm": round(c_mm - p_mm, 1),
+                "flips": flips,
+                "significant": bool(flips or abs(c_rh - p_rh) >= 2 or abs(c_mm - p_mm) >= 3.0),
+            })
+
+    corr_rows: list[dict] = []
+    status_cn = {"🟢": "干", "🟡": "湿", "🔴": "雨", "干": "干", "湿": "湿", "雨": "雨"}
+    if weather and weather.get("corridors") and (prev_snap.get("weather") or {}).get("corridors"):
+        prev_corrs = {c["key"]: c for c in prev_snap["weather"]["corridors"]}
+        for cc in weather["corridors"]:
+            pc = prev_corrs.get(cc["key"])
+            if not pc:
+                continue
+            p_days = {d["date"]: d for d in pc.get("daily") or []}
+            c_days = {d["date"]: d for d in cc.get("daily") or []}
+            common = sorted(set(p_days.keys()) & set(c_days.keys()))
+            if not common:
+                continue
+            p_mm = round(sum(p_days[d]["rain_mm"] for d in common), 1)
+            c_mm = round(sum(c_days[d]["rain_mm"] for d in common), 1)
+            p_dry = sum(1 for d in common if status_cn.get(p_days[d].get("status", ""), "") == "干")
+            c_dry = sum(1 for d in common if status_cn.get(c_days[d].get("status", ""), "") == "干")
+            c_flips = []
+            for d in common:
+                ps = status_cn.get(p_days[d].get("status", ""), "")
+                cs = status_cn.get(c_days[d].get("status", ""), "")
+                if ps and cs and ps != cs:
+                    c_flips.append(f"{_fmt_md(d)} {ps}→{cs}")
+            corr_rows.append({
+                "name": cc["name"].split(" (")[0],
+                "window": f"{_fmt_md(common[0])}–{_fmt_md(common[-1])}({len(common)}天)",
+                "p_mm": p_mm, "c_mm": c_mm, "d_mm": round(c_mm - p_mm, 1),
+                "p_dry": p_dry, "c_dry": c_dry,
+                "flips": c_flips,
+            })
+
+    # 排船拥堵对比（取最近一期有有效 lineup 的历史快照）
+    lineup_diff: list[str] = []
+    prev_lu_date = None
+    prev_lu = None
+    for pf in prev_files:
+        ps = json.loads(pf.read_text(encoding="utf-8"))
+        lu = ps.get("lineup") or {}
+        if lu.get("paranagua") or lu.get("santos"):
+            prev_lu_date = pf.stem
+            prev_lu = lu
+            break
+    if lineup and prev_lu:
+        ppg, cpg = prev_lu.get("paranagua") or {}, lineup.get("paranagua") or {}
+        if ppg.get("queue_count") is not None and cpg.get("queue_count") is not None:
+            lineup_diff.append(
+                f"巴拉那瓜排队：{ppg['queue_count']}→{cpg['queue_count']} 艘（{ppg.get('queue_tons_10k', '-')}→{cpg.get('queue_tons_10k', '-')} 万t），"
+                f"中位等泊 {ppg.get('queue_median_wait_d', '-')}→{cpg.get('queue_median_wait_d', '-')} 天"
+            )
+        pst, cst = prev_lu.get("santos") or {}, lineup.get("santos") or {}
+        if pst.get("anchored_count") is not None and cst.get("anchored_count") is not None:
+            lineup_diff.append(
+                f"桑托斯锚泊：{pst['anchored_count']}→{cst['anchored_count']} 艘（{pst.get('anchored_tons_10k', '-')}→{cst.get('anchored_tons_10k', '-')} 万t），"
+                f"中位等泊 {pst.get('median_wait_d', '-')}→{cst.get('median_wait_d', '-')} 天"
+            )
+
+    return {
+        "has_prev": True,
+        "prev_date": prev_date,
+        "port_rows": port_rows,
+        "changed_port_count": flip_count_ports,
+        "corr_rows": corr_rows,
+        "lineup_prev_date": prev_lu_date,
+        "lineup_diff": lineup_diff,
+    }
+
+
 def _send_execution_email(
     *,
     date_label: str,
@@ -213,7 +338,9 @@ def _send_execution_email(
 
     all_ok = all(ok for _, ok, _ in steps)
     status_tag = "全部成功" if all_ok else "部分异常"
-    subject = f"[巴西港口监测] {date_label} 自动执行报告（{status_tag}）"
+    changes = _compute_forecast_changes(date_label, weather, lineup)
+    chg_tag = f"｜{changes['changed_port_count']}港显著变动" if changes.get("has_prev") and changes.get("changed_port_count") else ""
+    subject = f"[巴西港口监测] {date_label} 自动执行报告（{status_tag}{chg_tag}）"
 
     # 组织关键业务与回测摘要
     lines_txt = [
@@ -266,6 +393,77 @@ def _send_execution_email(
         highlights.append(f"拥堵时序积累：{cm.get('complete_days', 0)}/{cm.get('lag_min_days', 14)} 天")
 
     lines_txt.append("")
+    if changes.get("has_prev"):
+        lines_txt.append(f"【相比上期预报变化（{changes['prev_date']} → {date_label}，仅比共同目标日）】")
+        for r in changes["port_rows"]:
+            f_txt = "；".join(r["flips"]) if r["flips"] else "无等级翻转"
+            lines_txt.append(
+                f"- 港口 {r['name']} [{r['window']}]: 显性 {r['p_rh']}→{r['c_rh']}h ({_signed(r['d_rh'])}h), "
+                f"含湿 {r['p_risk']}→{r['c_risk']}h ({_signed(r['d_risk'])}h), "
+                f"雨量 {r['p_mm']}→{r['c_mm']}mm ({_signed(r['d_mm'], 1)}mm) | {f_txt}"
+            )
+        for r in changes["corr_rows"]:
+            f_txt = "；".join(r["flips"]) if r["flips"] else "无状态翻转"
+            lines_txt.append(
+                f"- 走廊 {r['name']} [{r['window']}]: 雨量 {r['p_mm']}→{r['c_mm']}mm ({_signed(r['d_mm'], 1)}mm), "
+                f"干窗 {r['p_dry']}→{r['c_dry']}天 | {f_txt}"
+            )
+        for ld in changes["lineup_diff"]:
+            lines_txt.append(f"- 排船({changes['lineup_prev_date']}→{date_label}) {ld}")
+    else:
+        lines_txt.append("【相比上期预报变化】暂无上期快照可供对比。")
+
+    # 构建 HTML 变化区块
+    if changes.get("has_prev"):
+        p_rows_html = []
+        for r in changes["port_rows"]:
+            d_rh_col = "#b91c1c" if r["d_rh"] >= 2 else ("#15803d" if r["d_rh"] <= -2 else "#475569")
+            d_mm_col = "#b91c1c" if r["d_mm"] >= 3 else ("#15803d" if r["d_mm"] <= -3 else "#475569")
+            flip_html = html.escape("；".join(r["flips"])) if r["flips"] else "<span style='color:#94a3b8'>无翻转</span>"
+            row_bg = "#fff7ed" if r["significant"] else "#ffffff"
+            p_rows_html.append(
+                f"<tr style='background:{row_bg}'>"
+                f"<td style='padding:5px 8px;border-bottom:1px solid #e2e8f0;font-weight:700'>{html.escape(r['name'])}<br><span style='font-size:11px;font-weight:400;color:#64748b'>{html.escape(r['window'])}</span></td>"
+                f"<td style='padding:5px 8px;border-bottom:1px solid #e2e8f0;text-align:right;white-space:nowrap'>{r['p_rh']}→{r['c_rh']}h <strong style='color:{d_rh_col}'>({_signed(r['d_rh'])})</strong></td>"
+                f"<td style='padding:5px 8px;border-bottom:1px solid #e2e8f0;text-align:right;white-space:nowrap'>{r['p_mm']:.1f}→{r['c_mm']:.1f} <strong style='color:{d_mm_col}'>({_signed(r['d_mm'], 1)})</strong></td>"
+                f"<td style='padding:5px 8px;border-bottom:1px solid #e2e8f0;font-size:12px'>{flip_html}</td>"
+                f"</tr>"
+            )
+        c_items_html = []
+        for r in changes["corr_rows"]:
+            fl = "；".join(r["flips"]) if r["flips"] else "无状态翻转"
+            c_items_html.append(
+                f"<li style='margin:2px 0'><strong>{html.escape(r['name'])}</strong>：雨量 {r['p_mm']:.1f}→{r['c_mm']:.1f}mm ({_signed(r['d_mm'], 1)})，干窗 {r['p_dry']}→{r['c_dry']}天 · <span style='color:#475569'>{html.escape(fl)}</span></li>"
+            )
+        lu_html = ""
+        if changes["lineup_diff"]:
+            lu_lis = "".join(f"<li style='margin:2px 0'>{html.escape(x)}</li>" for x in changes["lineup_diff"])
+            lu_html = f"<div style='margin-top:8px;font-size:12.5px;color:#334155'><strong>排船拥堵变化（{html.escape(changes['lineup_prev_date'] or '')} → {html.escape(date_label)}）：</strong><ul style='margin:3px 0 0;padding-left:18px'>{lu_lis}</ul></div>"
+
+        changes_html = f"""
+        <h3 style="margin:0 0 8px;font-size:14px;color:#1e3a8a">二、相比上期预报变化（{html.escape(changes['prev_date'])} → {html.escape(date_label)}，仅比共同目标日）</h3>
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:8px">
+          <thead><tr style="background:#f8fafc">
+            <th style="text-align:left;padding:5px 8px;border-bottom:1px solid #e2e8f0">港口（共同窗口）</th>
+            <th style="text-align:right;padding:5px 8px;border-bottom:1px solid #e2e8f0">显性雨时(Δ)</th>
+            <th style="text-align:right;padding:5px 8px;border-bottom:1px solid #e2e8f0">雨量mm(Δ)</th>
+            <th style="text-align:left;padding:5px 8px;border-bottom:1px solid #e2e8f0">逐日等级翻转</th>
+          </tr></thead>
+          <tbody>{''.join(p_rows_html)}</tbody>
+        </table>
+        <div style="font-size:12px;color:#475569;margin-bottom:16px">
+          <strong>内陆走廊共同窗口变化：</strong>
+          <ul style="margin:3px 0 0;padding-left:18px">{''.join(c_items_html)}</ul>
+          {lu_html}
+        </div>
+        """
+    else:
+        changes_html = """
+        <h3 style="margin:0 0 8px;font-size:14px;color:#1e3a8a">二、相比上期预报变化</h3>
+        <div style="font-size:12.5px;color:#64748b;margin-bottom:16px">暂无上期快照可供对比，明日运行后将自动输出逐港/逐走廊预报变化。</div>
+        """
+
+    lines_txt.append("")
     lines_txt.append("【今日核心摘要】")
     for h in highlights:
         lines_txt.append(f"- {h}")
@@ -283,7 +481,7 @@ def _send_execution_email(
         attach_note = f"<div style='font-size:12px;color:#475569;margin-top:10px'><strong>附件图表：</strong><ul style='margin:4px 0 0;padding-left:18px'>{items_li}</ul></div>"
 
     html_body = f"""
-    <div style="font-family:'Microsoft YaHei',Arial,sans-serif;max-width:720px;margin:0 auto;color:#0f172a;line-height:1.6">
+    <div style="font-family:'Microsoft YaHei',Arial,sans-serif;max-width:740px;margin:0 auto;color:#0f172a;line-height:1.6">
       <div style="background:#0f172a;color:#fff;padding:14px 18px;border-radius:8px 8px 0 0">
         <div style="font-size:17px;font-weight:700">巴西港口天气与拥堵监测 · 每日执行报告</div>
         <div style="font-size:12px;color:#cbd5e1;margin-top:4px">{html.escape(date_label)} &nbsp;|&nbsp; {html.escape(run_time_cst)} &nbsp;|&nbsp; 状态：{html.escape(status_tag)}</div>
@@ -298,7 +496,8 @@ def _send_execution_email(
           </tr></thead>
           <tbody>{''.join(step_rows_html)}</tbody>
         </table>
-        <h3 style="margin:0 0 8px;font-size:14px;color:#1e3a8a">二、今日核心摘要</h3>
+        {changes_html}
+        <h3 style="margin:0 0 8px;font-size:14px;color:#1e3a8a">三、今日核心摘要</h3>
         <ul style="padding-left:18px;margin:0 0 16px;font-size:13px;color:#334155">{hl_html}</ul>
         <div style="font-size:13px;padding-top:10px;border-top:1px solid #e2e8f0">
           <a href="{DASHBOARD_URL}" style="color:#1d4ed8;font-weight:700">打开在线监测看板</a>{run_link_html}
