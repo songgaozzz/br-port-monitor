@@ -1,15 +1,23 @@
 {
-  "generated_at": "2026-12-26 16:06",
+  "generated_at": "2026-12-26 16:45 CST",
   "metar_60d": {
     "window_start": "2026-10-27",
     "window_end": "2026-12-25",
     "lookback_days": 60,
+    "min_day_hours": 10,
+    "min_obs_wet_days": 5,
     "ports": [
       {
         "key": "santos",
-        "label": "桑托斯 (SBST)",
+        "label": "桑托斯",
         "icao": "SBST",
         "matched_hours": 649,
+        "coverage_pct": 45.1,
+        "partial_day": true,
+        "valid_days": 59,
+        "obs_wet_days": 20,
+        "om_wet_days": 22,
+        "low_sample": false,
         "metar_rain_hours": 99,
         "om_05_hours": 119,
         "om_02_hours": 212,
@@ -22,9 +30,15 @@
       },
       {
         "key": "sfs",
-        "label": "圣弗朗西斯科/巴拉那瓜片区 (SBJV)",
+        "label": "圣弗朗西斯科/巴拉那瓜片区",
         "icao": "SBJV",
         "matched_hours": 1067,
+        "coverage_pct": 74.1,
+        "partial_day": false,
+        "valid_days": 59,
+        "obs_wet_days": 35,
+        "om_wet_days": 30,
+        "low_sample": false,
         "metar_rain_hours": 229,
         "om_05_hours": 197,
         "om_02_hours": 340,
@@ -37,9 +51,15 @@
       },
       {
         "key": "riogrande",
-        "label": "里奥格兰德周边 (SBPK)",
+        "label": "里奥格兰德周边",
         "icao": "SBPK",
         "matched_hours": 891,
+        "coverage_pct": 61.9,
+        "partial_day": true,
+        "valid_days": 59,
+        "obs_wet_days": 11,
+        "om_wet_days": 8,
+        "low_sample": false,
         "metar_rain_hours": 47,
         "om_05_hours": 51,
         "om_02_hours": 91,
@@ -52,9 +72,15 @@
       },
       {
         "key": "barcarena",
-        "label": "巴卡雷纳/贝伦 (SBBE)",
+        "label": "巴卡雷纳/贝伦",
         "icao": "SBBE",
         "matched_hours": 1416,
+        "coverage_pct": 98.3,
+        "partial_day": false,
+        "valid_days": 59,
+        "obs_wet_days": 23,
+        "om_wet_days": 49,
+        "low_sample": false,
         "metar_rain_hours": 74,
         "om_05_hours": 146,
         "om_02_hours": 267,
@@ -67,9 +93,15 @@
       },
       {
         "key": "itaqui",
-        "label": "伊塔基/圣路易斯 (SBSL)",
+        "label": "伊塔基/圣路易斯",
         "icao": "SBSL",
         "matched_hours": 1416,
+        "coverage_pct": 98.3,
+        "partial_day": false,
+        "valid_days": 59,
+        "obs_wet_days": 1,
+        "om_wet_days": 30,
+        "low_sample": true,
         "metar_rain_hours": 7,
         "om_05_hours": 120,
         "om_02_hours": 205,
@@ -85,65 +117,106 @@
   "corex_berth": {
     "sample_count": 3,
     "calibration_ready": false,
+    "calibration_min_samples": 15,
     "samples": [
       {
         "report_key": "20261224_20261225",
         "window": "2026-12-24 07:00 ~ 07:00",
         "actual_grain_avg_h": 0.0,
         "actual_grain_max_h": 0.0,
+        "actual_tier": "顺畅",
         "om_rain_mm": 2.9,
+        "om_avg_rh": 79.8,
         "om_h_ge_05": 1,
         "om_h_humid_drizzle": 3,
         "om_h_risk_total": 4,
         "om_h_ge_02": 4,
+        "tier_05": "轻微",
+        "tier_risk": "轻微",
+        "tier_02": "轻微",
         "err_ge_05": 1.0,
-        "err_risk_total": 4.0
+        "err_risk_total": 4.0,
+        "err_ge_02": 4.0,
+        "within_3h_05": true,
+        "within_3h_risk": false,
+        "within_3h_02": false,
+        "berths_summary": "BERÇO 201(SOJA): 0.0h；BERÇO 212(MILHO): 0.0h；BERÇO 213(MILHO): 0.0h；BERÇO 214(SOJA/FARELO): 0.0h"
       },
       {
         "report_key": "20261222_20261223",
         "window": "2026-12-22 07:00 ~ 07:00",
         "actual_grain_avg_h": 0.0,
         "actual_grain_max_h": 0.0,
+        "actual_tier": "顺畅",
         "om_rain_mm": 0.0,
+        "om_avg_rh": 87.7,
         "om_h_ge_05": 0,
         "om_h_humid_drizzle": 0,
         "om_h_risk_total": 0,
         "om_h_ge_02": 0,
+        "tier_05": "顺畅",
+        "tier_risk": "顺畅",
+        "tier_02": "顺畅",
         "err_ge_05": 0.0,
-        "err_risk_total": 0.0
+        "err_risk_total": 0.0,
+        "err_ge_02": 0.0,
+        "within_3h_05": true,
+        "within_3h_risk": true,
+        "within_3h_02": true,
+        "berths_summary": "BERÇO 201(SOJA): 0.0h；BERÇO 212(MILHO): 0.0h；BERÇO 213(SOJA): 0.0h；BERÇO 214(SOJA/FARELO): 0.0h"
       },
       {
         "report_key": "20261216_20261217",
         "window": "2026-12-16 07:00 ~ 07:00",
         "actual_grain_avg_h": 17.23,
         "actual_grain_max_h": 19.1,
+        "actual_tier": "重度",
         "om_rain_mm": 13.9,
+        "om_avg_rh": 91.6,
         "om_h_ge_05": 6,
         "om_h_humid_drizzle": 13,
         "om_h_risk_total": 19,
         "om_h_ge_02": 17,
+        "tier_05": "受阻",
+        "tier_risk": "重度",
+        "tier_02": "重度",
         "err_ge_05": -11.23,
-        "err_risk_total": 1.77
+        "err_risk_total": 1.77,
+        "err_ge_02": -0.23,
+        "within_3h_05": false,
+        "within_3h_risk": true,
+        "within_3h_02": true,
+        "berths_summary": "BERÇO 201(MILHO): 19.1h；BERÇO 212(TRIGO): 17.42h；BERÇO 213(SOJA): 17.17h；BERÇO 214(SOJA/FARELO): 15.25h"
       }
     ],
     "metrics": {
       "mae_ge_05_h": 4.08,
       "bias_ge_05_h": -3.41,
+      "tier4_hit_05": "1/3",
+      "within_3h_hit_05": "2/3",
       "mae_risk_total_h": 1.92,
       "bias_risk_total_h": 1.92,
+      "tier4_hit_risk": "2/3",
+      "within_3h_hit_risk": "2/3",
       "mae_ge_02_h": 1.41,
-      "tier_hit_05": "3/3",
-      "tier_hit_risk": "3/3"
+      "bias_ge_02_h": 1.26,
+      "tier4_hit_02": "2/3",
+      "within_3h_hit_02": "2/3"
     }
   },
   "lead_time": {
     "total_evals": 6,
+    "note": "本表核验的是 Open-Meteo 预报稳定性（对比其事后回算），并非码头真实停装。",
     "summary_by_lead": {
       "D-1": {
         "count": 6,
         "mae_rh": 1.33,
+        "mae_mm": 2.7,
         "exact_hit_pct": 33.3,
-        "wet_dry_hit_pct": 50.0
+        "wet_dry_hit_pct": 50.0,
+        "actual_risk_count": 5,
+        "missed_alarm_count": 3,
+        "missed_alarm_pct": 60.0
       }
     },
     "records": [
@@ -161,7 +234,10 @@
         "act_lvl": "🟡",
         "lvl_exact_match": false,
         "risk_match": false,
-        "err_rh": -3
+        "missed_alarm": true,
+        "false_alarm": false,
+        "err_rh": -3,
+        "err_mm": -7.2
       },
       {
         "issue_date": "2026-12-24",
@@ -177,7 +253,10 @@
         "act_lvl": "🟢",
         "lvl_exact_match": true,
         "risk_match": true,
-        "err_rh": 0
+        "missed_alarm": false,
+        "false_alarm": false,
+        "err_rh": 0,
+        "err_mm": -0.7
       },
       {
         "issue_date": "2026-12-24",
@@ -193,7 +272,10 @@
         "act_lvl": "🔴",
         "lvl_exact_match": true,
         "risk_match": true,
-        "err_rh": 0
+        "missed_alarm": false,
+        "false_alarm": false,
+        "err_rh": 0,
+        "err_mm": -2.4
       },
       {
         "issue_date": "2026-12-24",
@@ -209,7 +291,10 @@
         "act_lvl": "🟡",
         "lvl_exact_match": false,
         "risk_match": false,
-        "err_rh": -1
+        "missed_alarm": true,
+        "false_alarm": false,
+        "err_rh": -1,
+        "err_mm": -2.8
       },
       {
         "issue_date": "2026-12-24",
@@ -225,7 +310,10 @@
         "act_lvl": "🟡",
         "lvl_exact_match": false,
         "risk_match": true,
-        "err_rh": 3
+        "missed_alarm": false,
+        "false_alarm": false,
+        "err_rh": 3,
+        "err_mm": 1.8
       },
       {
         "issue_date": "2026-12-24",
@@ -241,7 +329,10 @@
         "act_lvl": "🟡",
         "lvl_exact_match": false,
         "risk_match": false,
-        "err_rh": -1
+        "missed_alarm": true,
+        "false_alarm": false,
+        "err_rh": -1,
+        "err_mm": -1.3
       }
     ]
   },
@@ -250,19 +341,36 @@
       "date": "2026-12-24",
       "pgua_queue_tons_10k": null,
       "pgua_med_wait_d": null,
+      "pgua_fcst_d0_rh": 0,
+      "pgua_act_d0_rh": 0,
+      "pgua_act_7d_rh": 9,
+      "pgua_act_7d_mm": 11.7,
       "santos_anchored_tons_10k": null,
       "santos_med_wait_d": null,
-      "pgua_fcst_d0_rh": 0,
-      "santos_fcst_d0_rh": 0
+      "santos_fcst_d0_rh": 0,
+      "santos_act_d0_rh": 0,
+      "santos_act_7d_rh": 15,
+      "santos_act_7d_mm": 25.1
     },
     {
       "date": "2026-12-26",
       "pgua_queue_tons_10k": 69.64,
       "pgua_med_wait_d": 15.1,
+      "pgua_fcst_d0_rh": 1,
+      "pgua_act_d0_rh": null,
+      "pgua_act_7d_rh": 8,
+      "pgua_act_7d_mm": 10.9,
       "santos_anchored_tons_10k": 112.45,
       "santos_med_wait_d": 3.3,
-      "pgua_fcst_d0_rh": 1,
-      "santos_fcst_d0_rh": 0
+      "santos_fcst_d0_rh": 0,
+      "santos_act_d0_rh": null,
+      "santos_act_7d_rh": 7,
+      "santos_act_7d_mm": 13.2
     }
-  ]
+  ],
+  "congestion_meta": {
+    "complete_days": 1,
+    "lag_min_days": 14,
+    "lag_ready": false
+  }
 }

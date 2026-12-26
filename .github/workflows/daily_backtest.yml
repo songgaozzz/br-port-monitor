@@ -1,0 +1,41 @@
+name: Daily Port Weather & Backtest Archive
+
+on:
+  schedule:
+    # 每天 12:30 UTC (巴西 09:30 BRT / 北京 20:30 CST) 运行，避开巴拉那瓜 07:00 BRT 日报发布尖峰
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight dependencies
+        run: pip install --quiet pymupdf tzdata
+
+      - name: Run daily archive and backtest engine
+        run: python scripts/daily_archive.py
+
+      - name: Commit and push updated data
+        run: |
+          if git diff --quiet data/ && [ -z "$(git ls-files --others --exclude-standard data/)" ]; then
+            echo "No data changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git commit -m "chore: daily port weather & backtest archive ($(date -u +%Y-%m-%d))"
+          git push
