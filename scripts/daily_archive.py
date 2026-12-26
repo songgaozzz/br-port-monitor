@@ -1,20 +1,26 @@
-"""GitHub Actions 每日无头归档与回测任务（零 matplotlib/中文字体依赖）。
+"""GitHub Actions 每日无头归档、中文高清图渲染、回测与邮件日报任务。
 
 每天自动完成：
 1. 抓取巴拉那瓜 COREX 官方 PDF 日报（真实 CHUVA 雨停工时），合并写入 data/corex_rain_log.json；
 2. 拉取 Open-Meteo 6 大港 7 天天气与 5 内陆走廊 10 天预报；
-3. 尝试抓取桑托斯 APS 与巴拉那瓜 COREX 实时粮船排队明细（失败不影响主体任务）；
-4. 更新 data/YYYY-MM-DD.json（保留已有本地高清图表链接）与 data/dates.json；
-5. 运行 backtest_engine.run_backtest 更新 data/backtest.json。
+3. 抓取桑托斯 APS 与巴拉那瓜 COREX 实时粮船排队明细（失败不影响主体任务）；
+4. 使用 Noto Sans CJK 云端直接渲染中文高清图 charts/br_port_congestion_YYYYMMDD.jpg；
+5. 更新 data/YYYY-MM-DD.json（保留已有本地 combo 图表链接）与 data/dates.json；
+6. 运行 backtest_engine.run_backtest 更新 data/backtest.json；
+7. 如配置了 SMTP Secrets，自动发送含执行状态 + 关键指标 + 高清图附件的每日执行报告邮件。
 """
 from __future__ import annotations
 
 import datetime as dt
+import html
 import json
-import re
+import os
+import smtplib
 import statistics
+import traceback
 import urllib.request
 import zoneinfo
+from email.message import EmailMessage
 from pathlib import Path
 
 from appa_corex import COREX_URL, UA, fetch_paranagua_window_weather, parse_corex_pdf
@@ -28,68 +34,15 @@ from br_logistics_weather import (
     summarize_corridors,
     summarize_ports,
 )
+from plot_port_congestion import build_chart, fetch_paranagua, fetch_santos
 
 SITE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = SITE_DIR / "data"
-HDRS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36"
-}
-SANTOS_FUNDEADOS_URL = "https://www.portodesantos.com.br/informacoes-operacionais/operacoes-portuarias/navegacao-e-movimento-de-navios/navios-fundeados/"
-SANTOS_ATRACADOS_URL = "https://www.portodesantos.com.br/informacoes-operacionais/operacoes-portuarias/navegacao-e-movimento-de-navios/atracados-porto-terminais/"
-PARANAGUA_COREX_LINEUP_URL = "http://www.appaweb.appa.pr.gov.br/appaweb/pesquisa.aspx?WCI=relEmitirLineUpCorex&Criterio=PageSize%3D50&sqlFLG_STATUS=0"
+CHARTS_DIR = SITE_DIR / "charts"
+DASHBOARD_URL = "https://songgaozzz.github.io/br-port-monitor/"
 
 
-def _parse_tables(html: str) -> list[list[list[str]]]:
-    out = []
-    for tb in re.findall(r"<table[^>]*>.*?</table>", html, re.I | re.S):
-        rows = []
-        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", tb, re.I | re.S):
-            cols = [
-                re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
-                for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.I | re.S)
-            ]
-            if cols:
-                rows.append(cols)
-        out.append(rows)
-    return out
-
-
-def _classify_grain(cargo: str) -> str | None:
-    u = cargo.upper()
-    if "SOJA" in u and "FARELO" not in u and "OLEO" not in u:
-        return "大豆"
-    if "FARELO" in u or "PELLETS" in u:
-        return "豆粕"
-    if "MILHO" in u:
-        return "玉米"
-    if "TRIGO" in u or "SORGO" in u:
-        return "小麦/高粱"
-    return None
-
-
-def _parse_br_num(s: str) -> float:
-    s = s.strip()
-    if not s:
-        return 0.0
-    if "," in s:
-        s = s.replace(".", "").replace(",", ".")
-    try:
-        return float(s)
-    except ValueError:
-        return 0.0
-
-
-def _parse_dt(s: str) -> dt.datetime | None:
-    s = s.strip()
-    for fmt in ("%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M"):
-        try:
-            return dt.datetime.strptime(s, fmt)
-        except ValueError:
-            pass
-    return None
-
-
-def _archive_corex_json() -> None:
+def _archive_corex_json() -> dict:
     corex_path = DATA_DIR / "corex_rain_log.json"
     existing: dict[str, dict] = {}
     if corex_path.exists():
@@ -110,6 +63,15 @@ def _archive_corex_json() -> None:
     ordered = [existing[k] for k in sorted(existing.keys())]
     corex_path.write_text(json.dumps(ordered, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"COREX_ARCHIVED: {rec['report_key']} (total={len(ordered)})")
+    return {"latest": rec, "total": len(ordered)}
+
+
+def _load_latest_corex() -> dict | None:
+    corex_path = DATA_DIR / "corex_rain_log.json"
+    if not corex_path.exists():
+        return None
+    items = json.loads(corex_path.read_text(encoding="utf-8"))
+    return items[-1] if isinstance(items, list) and items else None
 
 
 def _fetch_weather_payload(port_days: int = 7, corr_days: int = 10) -> dict:
@@ -141,151 +103,357 @@ def _fetch_weather_payload(port_days: int = 7, corr_days: int = 10) -> dict:
     }
 
 
-def _fetch_lineup_payload() -> dict:
-    now_br = dt.datetime.now(zoneinfo.ZoneInfo(BR_TZ)).replace(tzinfo=None)
-
-    # Santos
-    sf_html = urllib.request.urlopen(urllib.request.Request(SANTOS_FUNDEADOS_URL, headers=HDRS), timeout=25).read().decode("utf-8", errors="ignore")
-    sf_rows = _parse_tables(sf_html)[0][1:]
-    s_anchored, s_sugar = [], []
-    for r in sf_rows:
-        if len(r) < 13:
-            continue
-        op, cargo = r[7].upper(), r[8].upper()
-        wt = _parse_br_num(r[9])
-        arr = _parse_dt(r[4])
-        wait_d = (now_br - arr).total_seconds() / 86400.0 if arr else None
-        if "ACUCAR" in cargo and op == "EMB":
-            s_sugar.append({"ship": r[0], "wt": wt, "wait_d": wait_d})
-            continue
-        cat = _classify_grain(cargo)
-        if cat and op == "EMB":
-            s_anchored.append({
-                "ship": r[0],
-                "cat": cat,
-                "cargo": cat,
-                "terminal": r[12],
-                "wt": wt,
-                "wait_d": round(wait_d, 1) if wait_d is not None else None,
-            })
-    s_anchored.sort(key=lambda x: x["wait_d"] or 0.0, reverse=True)
+def _lineup_from_raw(santos: dict, pgua: dict) -> dict:
+    s_anchored = sorted(santos["anchored_grain"], key=lambda x: x["wait_d"] or 0.0, reverse=True)
     s_waits = [x["wait_d"] for x in s_anchored if x["wait_d"] is not None and x["wait_d"] <= 35.0]
+    s_vessels = [
+        {
+            "ship": x["ship"],
+            "cat": x["cat"],
+            "cargo": x["cat"],
+            "terminal": x["terminal"],
+            "wt": x["wt"],
+            "wait_d": round(x["wait_d"], 1) if x["wait_d"] is not None else None,
+        }
+        for x in s_anchored
+    ]
 
-    sa_html = urllib.request.urlopen(urllib.request.Request(SANTOS_ATRACADOS_URL, headers=HDRS), timeout=25).read().decode("utf-8", errors="ignore")
-    sa_rows = _parse_tables(sa_html)[0][1:]
-    s_berthed = []
-    for r in sa_rows:
-        if len(r) < 9:
-            continue
-        cat = _classify_grain(r[6])
-        emb = _parse_br_num(r[8])
-        if cat and emb > 0:
-            s_berthed.append({"ship": r[1], "cat": cat, "wt": emb, "berth": r[0]})
-
-    # Paranaguá COREX lineup
-    pg_html = urllib.request.urlopen(urllib.request.Request(PARANAGUA_COREX_LINEUP_URL, headers=HDRS), timeout=25).read().decode("utf-8", errors="ignore")
-    tbs = _parse_tables(pg_html)
-    emit_txt = tbs[0][0][2] if tbs and tbs[0] and len(tbs[0][0]) >= 3 else ""
-    sections: dict[str, list[dict]] = {k: [] for k in ("ATRACADOS", "PROGRAMADOS", "LINE UP", "PRÉ-LINE UP", "ANUNCIADOS", "DESPACHADOS")}
-    for tb in tbs[1:]:
-        if len(tb) < 2:
-            continue
-        sec_title = tb[0][0].upper()
-        headers = tb[1]
-        h_idx = {h: i for i, h in enumerate(headers)}
-        key = next((k for k in sections if sec_title.startswith(k)), None)
-        if not key:
-            continue
-        for r in tb[2:]:
-            if len(r) < len(headers) - 1:
-                continue
-            prod = r[h_idx["PRODUTOS"]] if "PRODUTOS" in h_idx else ""
-            cat = _classify_grain(prod) or "小麦/高粱"
-            tons = _parse_br_num(r[h_idx["TONS PREV"]]) if "TONS PREV" in h_idx else 0.0
-            arr = _parse_dt(r[h_idx["CHEGADA"]]) if "CHEGADA" in h_idx else None
-            berth_dt = _parse_dt(r[h_idx["ATRACAÇÃO"]]) if "ATRACAÇÃO" in h_idx else None
-            wait_now = (now_br - arr).total_seconds() / 86400.0 if arr else None
-            actual_wait = (berth_dt - arr).total_seconds() / 86400.0 if (arr and berth_dt) else None
-            sections[key].append({
-                "ship": r[h_idx["EMBARCAÇÃO"]],
-                "berth": r[h_idx["BERÇO"]],
-                "cat": cat,
-                "tons": tons,
-                "wait_now": round(wait_now, 1) if wait_now is not None else None,
-                "actual_wait": round(actual_wait, 1) if actual_wait is not None else None,
-            })
-
-    p_queue = sections["PROGRAMADOS"] + sections["LINE UP"] + sections["PRÉ-LINE UP"]
+    p_queue = pgua["sections"]["PROGRAMADOS"] + pgua["sections"]["LINE UP"] + pgua["sections"]["PRÉ-LINE UP"]
     p_queue_tagged = (
-        [{"stage": "待靠 (PROGRAMADOS)", **x} for x in sections["PROGRAMADOS"]]
-        + [{"stage": "主队列 (LINE UP)", **x} for x in sections["LINE UP"]]
-        + [{"stage": "预排队 (PRÉ-LINE UP)", **x} for x in sections["PRÉ-LINE UP"]]
+        [{"stage": "待靠 (PROGRAMADOS)", **x} for x in pgua["sections"]["PROGRAMADOS"]]
+        + [{"stage": "主队列 (LINE UP)", **x} for x in pgua["sections"]["LINE UP"]]
+        + [{"stage": "预排队 (PRÉ-LINE UP)", **x} for x in pgua["sections"]["PRÉ-LINE UP"]]
     )
     p_waits = [x["wait_now"] for x in p_queue if x["wait_now"] is not None]
 
     return {
         "paranagua": {
-            "emissao": emit_txt,
+            "emissao": pgua["emissao"],
             "queue_count": len(p_queue),
             "queue_tons_10k": round(sum(x["tons"] for x in p_queue) / 10000.0, 2),
             "queue_median_wait_d": round(float(statistics.median(p_waits)), 1) if p_waits else None,
-            "departed_72h_tons_10k": round(sum(x["tons"] for x in sections["DESPACHADOS"]) / 10000.0, 2),
-            "queue_vessels": p_queue_tagged,
-            "berthed_vessels": sections["ATRACADOS"],
-            "announced_vessels": sections["ANUNCIADOS"],
+            "departed_72h_tons_10k": round(sum(x["tons"] for x in pgua["sections"]["DESPACHADOS"]) / 10000.0, 2),
+            "queue_vessels": [
+                {**x, "wait_now": round(x["wait_now"], 1) if x["wait_now"] is not None else None}
+                for x in p_queue_tagged
+            ],
+            "berthed_vessels": [
+                {**x, "actual_wait": round(x["actual_wait"], 1) if x["actual_wait"] is not None else None}
+                for x in pgua["sections"]["ATRACADOS"]
+            ],
+            "announced_vessels": pgua["sections"]["ANUNCIADOS"],
         },
         "santos": {
-            "anchored_count": len(s_anchored),
-            "anchored_tons_10k": round(sum(x["wt"] for x in s_anchored) / 10000.0, 2),
+            "anchored_count": len(santos["anchored_grain"]),
+            "anchored_tons_10k": round(sum(x["wt"] for x in santos["anchored_grain"]) / 10000.0, 2),
             "median_wait_d": round(float(statistics.median(s_waits)), 1) if s_waits else None,
-            "berthed_count": len(s_berthed),
-            "sugar_count": len(s_sugar),
-            "anchored_vessels": s_anchored,
-            "berthed_vessels": s_berthed,
+            "berthed_count": len(santos["berthed_grain"]),
+            "sugar_count": len(santos["anchored_sugar"]),
+            "anchored_vessels": s_vessels,
+            "berthed_vessels": santos["berthed_grain"],
         },
     }
+
+
+def _infer_smtp(username: str) -> tuple[str, int]:
+    domain = username.split("@")[-1].lower() if "@" in username else ""
+    mapping = {
+        "qq.com": ("smtp.qq.com", 465),
+        "foxmail.com": ("smtp.qq.com", 465),
+        "163.com": ("smtp.163.com", 465),
+        "126.com": ("smtp.126.com", 465),
+        "gmail.com": ("smtp.gmail.com", 465),
+        "feishu.cn": ("smtp.feishu.cn", 465),
+        "outlook.com": ("smtp.office365.com", 587),
+        "hotmail.com": ("smtp.office365.com", 587),
+    }
+    return mapping.get(domain, ("", 465))
+
+
+def _send_execution_email(
+    *,
+    date_label: str,
+    run_time_cst: str,
+    steps: list[tuple[str, bool, str]],
+    lineup: dict | None,
+    weather: dict | None,
+    corex_latest: dict | None,
+    backtest_path: Path | None,
+    chart_path: Path | None,
+) -> None:
+    username = os.getenv("MAIL_USERNAME", "").strip()
+    password = os.getenv("MAIL_PASSWORD", "").strip()
+    if not username or not password:
+        print("MAIL_SKIPPED: MAIL_USERNAME / MAIL_PASSWORD secrets not configured")
+        return
+
+    host = os.getenv("MAIL_SMTP_HOST", "").strip()
+    port_raw = os.getenv("MAIL_SMTP_PORT", "").strip()
+    inferred_host, inferred_port = _infer_smtp(username)
+    host = host or inferred_host
+    port = int(port_raw) if port_raw else inferred_port
+    if not host:
+        print("MAIL_SKIPPED: unable to infer SMTP host; please set MAIL_SMTP_HOST secret")
+        return
+
+    mail_to_raw = os.getenv("MAIL_TO", "").strip() or username
+    recipients = [x.strip() for x in mail_to_raw.split(",") if x.strip()]
+    run_url = os.getenv("GITHUB_RUN_URL", "").strip()
+
+    all_ok = all(ok for _, ok, _ in steps)
+    status_tag = "全部成功" if all_ok else "部分异常"
+    subject = f"[巴西港口监测] {date_label} 自动执行报告（{status_tag}）"
+
+    # 组织关键业务与回测摘要
+    lines_txt = [
+        f"巴西港口天气与拥堵监测 · 每日自动执行报告",
+        f"日期：{date_label} | 执行时间：{run_time_cst} | 总结：{status_tag}",
+        "",
+        "【执行步骤】",
+    ]
+    step_rows_html = []
+    for name, ok, detail in steps:
+        badge = "✅ 成功" if ok else "❌ 失败"
+        lines_txt.append(f"- {name}: {badge} | {detail}")
+        color = "#166534" if ok else "#991b1b"
+        bg = "#dcfce7" if ok else "#fee2e2"
+        step_rows_html.append(
+            f"<tr><td style='padding:6px 10px;border-bottom:1px solid #e2e8f0'>{html.escape(name)}</td>"
+            f"<td style='padding:6px 10px;border-bottom:1px solid #e2e8f0'><span style='background:{bg};color:{color};padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700'>{badge}</span></td>"
+            f"<td style='padding:6px 10px;border-bottom:1px solid #e2e8f0;color:#475569;font-size:12px'>{html.escape(detail)}</td></tr>"
+        )
+
+    highlights: list[str] = []
+    if lineup:
+        pg = lineup.get("paranagua") or {}
+        st = lineup.get("santos") or {}
+        highlights.append(f"巴拉那瓜排队：{pg.get('queue_count', '-')} 艘 / {pg.get('queue_tons_10k', '-')} 万吨，中位等泊 {pg.get('queue_median_wait_d', '-')} 天（近72h离泊 {pg.get('departed_72h_tons_10k', '-')} 万吨）")
+        highlights.append(f"桑托斯锚泊：{st.get('anchored_count', '-')} 艘 / {st.get('anchored_tons_10k', '-')} 万吨，中位等泊 {st.get('median_wait_d', '-')} 天")
+    if corex_latest:
+        highlights.append(
+            f"最新 COREX 实况（{corex_latest.get('window_start', '')[5:10]}–{corex_latest.get('window_end', '')[5:10]}）："
+            f"粮泊均雨停 {corex_latest.get('grain_avg_chuva_h', '-')}h（最高 {corex_latest.get('grain_max_chuva_h', '-')}h）"
+        )
+    if weather and weather.get("ports"):
+        wp = max(weather["ports"], key=lambda p: (p["total_rain_hours"], p["total_rain_mm"]))
+        highlights.append(f"未来7天降雨最重：{wp['name'].split(' (')[0]}（{wp['total_rain_hours']}h / {wp['total_rain_mm']}mm）")
+    if backtest_path and backtest_path.exists():
+        bt = json.loads(backtest_path.read_text(encoding="utf-8"))
+        cb = bt.get("corex_berth") or {}
+        met = cb.get("metrics") or {}
+        lt_d1 = (bt.get("lead_time") or {}).get("summary_by_lead", {}).get("D-1") or {}
+        cm = bt.get("congestion_meta") or {}
+        highlights.append(
+            f"回测进度：COREX {cb.get('sample_count', 0)}/{cb.get('calibration_min_samples', 15)} 期"
+            f"（风险口径 MAE {met.get('mae_risk_total_h', '-')}h，4档命中 {met.get('tier4_hit_risk', '-')}，±3h {met.get('within_3h_hit_risk', '-')}）"
+        )
+        if lt_d1:
+            highlights.append(
+                f"D-1 预报稳定性：雨时MAE {lt_d1.get('mae_rh', '-')}h，雨量MAE {lt_d1.get('mae_mm', '-')}mm，"
+                f"漏警 {lt_d1.get('missed_alarm_count', 0)}/{lt_d1.get('actual_risk_count', 0)}"
+            )
+        highlights.append(f"拥堵时序积累：{cm.get('complete_days', 0)}/{cm.get('lag_min_days', 14)} 天")
+
+    lines_txt.append("")
+    lines_txt.append("【今日核心摘要】")
+    for h in highlights:
+        lines_txt.append(f"- {h}")
+    lines_txt.append("")
+    lines_txt.append(f"在线看板：{DASHBOARD_URL}")
+    if run_url:
+        lines_txt.append(f"运行日志：{run_url}")
+
+    hl_html = "".join(f"<li style='margin:4px 0'>{html.escape(h)}</li>" for h in highlights)
+    run_link_html = f" &nbsp;|&nbsp; <a href='{html.escape(run_url)}'>查看 Actions 日志</a>" if run_url else ""
+    html_body = f"""
+    <div style="font-family:'Microsoft YaHei',Arial,sans-serif;max-width:720px;margin:0 auto;color:#0f172a;line-height:1.6">
+      <div style="background:#0f172a;color:#fff;padding:14px 18px;border-radius:8px 8px 0 0">
+        <div style="font-size:17px;font-weight:700">巴西港口天气与拥堵监测 · 每日执行报告</div>
+        <div style="font-size:12px;color:#cbd5e1;margin-top:4px">{html.escape(date_label)} &nbsp;|&nbsp; {html.escape(run_time_cst)} &nbsp;|&nbsp; 状态：{html.escape(status_tag)}</div>
+      </div>
+      <div style="border:1px solid #e2e8f0;border-top:none;padding:16px 18px;border-radius:0 0 8px 8px;background:#fff">
+        <h3 style="margin:0 0 8px;font-size:14px;color:#1e3a8a">一、执行步骤明细</h3>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px">
+          <thead><tr style="background:#f8fafc">
+            <th style="text-align:left;padding:6px 10px;border-bottom:1px solid #e2e8f0">步骤</th>
+            <th style="text-align:left;padding:6px 10px;border-bottom:1px solid #e2e8f0">状态</th>
+            <th style="text-align:left;padding:6px 10px;border-bottom:1px solid #e2e8f0">详情</th>
+          </tr></thead>
+          <tbody>{''.join(step_rows_html)}</tbody>
+        </table>
+        <h3 style="margin:0 0 8px;font-size:14px;color:#1e3a8a">二、今日核心摘要</h3>
+        <ul style="padding-left:18px;margin:0 0 16px;font-size:13px;color:#334155">{hl_html}</ul>
+        <div style="font-size:13px;padding-top:10px;border-top:1px solid #e2e8f0">
+          <a href="{DASHBOARD_URL}" style="color:#1d4ed8;font-weight:700">打开在线监测看板</a>{run_link_html}
+        </div>
+        {'<div style="font-size:12px;color:#64748b;margin-top:8px">附件：今日云端生成的巴西核心粮港拥堵与发船天气高清中文图。</div>' if chart_path and chart_path.exists() else ''}
+      </div>
+    </div>
+    """
+
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = username
+    msg["To"] = ", ".join(recipients)
+    msg.set_content("\n".join(lines_txt))
+    msg.add_alternative(html_body, subtype="html")
+
+    if chart_path and chart_path.exists():
+        msg.add_attachment(
+            chart_path.read_bytes(),
+            maintype="image",
+            subtype="jpeg",
+            filename=chart_path.name,
+        )
+
+    if port == 465:
+        with smtplib.SMTP_SSL(host, port, timeout=30) as srv:
+            srv.login(username, password)
+            srv.send_message(msg)
+    else:
+        with smtplib.SMTP(host, port, timeout=30) as srv:
+            srv.starttls()
+            srv.login(username, password)
+            srv.send_message(msg)
+    print(f"MAIL_SENT: {len(recipients)} recipient(s) via {host}:{port}")
 
 
 def main() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+    CHARTS_DIR.mkdir(parents=True, exist_ok=True)
+
     now_cst = dt.datetime.now(zoneinfo.ZoneInfo("Asia/Shanghai"))
+    now_br = dt.datetime.now(zoneinfo.ZoneInfo(BR_TZ)).replace(tzinfo=None)
     date_label = now_cst.strftime("%Y-%m-%d")
     run_date = now_cst.strftime("%Y%m%d")
+    run_time_cst = now_cst.strftime("%Y-%m-%d %H:%M CST")
+
+    steps: list[tuple[str, bool, str]] = []
+    weather: dict | None = None
+    lineup: dict | None = None
+    corex_latest: dict | None = None
+    chart_path: Path | None = None
+    bt_path: Path | None = None
+    fatal_exc: BaseException | None = None
 
     try:
-        _archive_corex_json()
-    except Exception as exc:
-        print("WARN COREX PDF archive failed:", exc)
+        # 1. COREX PDF 归档
+        try:
+            res_corex = _archive_corex_json()
+            corex_latest = res_corex["latest"]
+            steps.append(("巴拉那瓜 COREX 日报归档", True, f"{corex_latest['report_key']}（累计 {res_corex['total']} 期，雨停 {corex_latest.get('grain_avg_chuva_h')}h）"))
+        except Exception as exc:
+            corex_latest = _load_latest_corex()
+            print("WARN COREX PDF archive failed:", exc)
+            steps.append(("巴拉那瓜 COREX 日报归档", False, str(exc)[:120]))
 
-    out_json = DATA_DIR / f"{date_label}.json"
-    existing_snap = json.loads(out_json.read_text(encoding="utf-8")) if out_json.exists() else {}
+        # 2. Open-Meteo 天气
+        out_json = DATA_DIR / f"{date_label}.json"
+        existing_snap = json.loads(out_json.read_text(encoding="utf-8")) if out_json.exists() else {}
+        try:
+            weather = _fetch_weather_payload()
+            steps.append(("Open-Meteo 港口/走廊天气", True, f"{len(weather['ports'])} 港口 × 7天，{len(weather['corridors'])} 走廊 × 10天"))
+        except Exception as exc:
+            weather = existing_snap.get("weather")
+            steps.append(("Open-Meteo 港口/走廊天气", False, str(exc)[:120]))
+            raise
 
-    weather = _fetch_weather_payload()
-    lineup = existing_snap.get("lineup")
-    try:
-        lineup = _fetch_lineup_payload()
-        print("LINEUP_FETCHED: OK")
-    except Exception as exc:
-        print("WARN lineup fetch failed (keeping previous):", exc)
+        # 3. 实时排船抓取
+        santos_raw = None
+        pgua_raw = None
+        lineup = existing_snap.get("lineup")
+        try:
+            santos_raw = fetch_santos(now_br)
+            pgua_raw = fetch_paranagua(now_br)
+            lineup = _lineup_from_raw(santos_raw, pgua_raw)
+            print("LINEUP_FETCHED: OK")
+            steps.append((
+                "桑托斯/巴拉那瓜实时排船",
+                True,
+                f"巴拉那瓜排队 {lineup['paranagua']['queue_count']} 艘，桑托斯锚泊 {lineup['santos']['anchored_count']} 艘",
+            ))
+        except Exception as exc:
+            print("WARN lineup fetch failed (keeping previous):", exc)
+            steps.append(("桑托斯/巴拉那瓜实时排船", False, f"沿用旧快照：{str(exc)[:100]}"))
 
-    payload = {
-        "date": run_date,
-        "date_label": date_label,
-        "generated_at": now_cst.strftime("%Y-%m-%d %H:%M CST"),
-        "weather": weather,
-        "lineup": lineup,
-        "charts": existing_snap.get("charts", []),
-    }
-    out_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    print("SNAPSHOT_SAVED:", out_json)
+        # 4. 云端生成中文高清图
+        charts_list = list(existing_snap.get("charts") or [])
+        cong_name = f"br_port_congestion_{run_date}.jpg"
+        cong_dst = CHARTS_DIR / cong_name
+        if santos_raw and pgua_raw and weather:
+            try:
+                build_chart(
+                    run_date,
+                    wx_data=weather,
+                    santos=santos_raw,
+                    pgua=pgua_raw,
+                    corex_latest=corex_latest,
+                    out_jpg=cong_dst,
+                )
+                chart_path = cong_dst
+                title = f"巴西核心粮港拥堵与发船天气现状（{date_label}）"
+                # 去重更新同名图条目，同时保留本地推上来的 APS 融合图
+                charts_list = [c for c in charts_list if c.get("path") != f"charts/{cong_name}"]
+                charts_list.insert(0, {"title": title, "path": f"charts/{cong_name}"})
+                steps.append(("云端中文高清图渲染", True, f"{cong_name} ({cong_dst.stat().st_size // 1024} KB)"))
+            except Exception as exc:
+                print("WARN chart render failed:", exc)
+                steps.append(("云端中文高清图渲染", False, str(exc)[:120]))
+        else:
+            steps.append(("云端中文高清图渲染", False, "缺少当日排船数据，跳过重绘"))
 
-    all_dates = sorted([p.stem for p in DATA_DIR.glob("????-??-??.json")], reverse=True)
-    (DATA_DIR / "dates.json").write_text(
-        json.dumps({"dates": all_dates, "updated_at": payload["generated_at"]}, indent=2, ensure_ascii=False),
-        encoding="utf-8",
-    )
+        # 5. 保存快照与 dates.json
+        payload = {
+            "date": run_date,
+            "date_label": date_label,
+            "generated_at": run_time_cst,
+            "weather": weather,
+            "lineup": lineup,
+            "charts": charts_list,
+        }
+        out_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+        print("SNAPSHOT_SAVED:", out_json)
 
-    run_backtest(SITE_DIR)
+        all_dates = sorted([p.stem for p in DATA_DIR.glob("????-??-??.json")], reverse=True)
+        (DATA_DIR / "dates.json").write_text(
+            json.dumps({"dates": all_dates, "updated_at": run_time_cst}, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+
+        # 6. 自动回测引擎
+        try:
+            bt_path = run_backtest(SITE_DIR)
+            bt = json.loads(bt_path.read_text(encoding="utf-8"))
+            steps.append((
+                "自动回测引擎",
+                True,
+                f"METAR {len(bt['metar_60d']['ports'])}港 / COREX {bt['corex_berth']['sample_count']}期 / 核验 {bt['lead_time']['total_evals']}条",
+            ))
+        except Exception as exc:
+            print("WARN backtest failed:", exc)
+            steps.append(("自动回测引擎", False, str(exc)[:120]))
+            raise
+    except BaseException as exc:
+        fatal_exc = exc
+        traceback.print_exc()
+    finally:
+        # 7. 发送每日执行报告邮件（无论成功或异常均尝试通知）
+        try:
+            _send_execution_email(
+                date_label=date_label,
+                run_time_cst=run_time_cst,
+                steps=steps,
+                lineup=lineup,
+                weather=weather,
+                corex_latest=corex_latest,
+                backtest_path=bt_path,
+                chart_path=chart_path,
+            )
+        except Exception as mail_exc:
+            print("WARN email notification failed:", mail_exc)
+
+    if fatal_exc is not None:
+        raise fatal_exc
 
 
 if __name__ == "__main__":

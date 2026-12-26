@@ -12,7 +12,7 @@ permissions:
 jobs:
   archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,20 +22,32 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install lightweight dependencies
-        run: pip install --quiet pymupdf tzdata
+      - name: Install Chinese fonts for HD charts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
 
-      - name: Run daily archive and backtest engine
+      - name: Install Python dependencies
+        run: pip install --quiet pymupdf tzdata matplotlib numpy pillow
+
+      - name: Run daily archive, HD chart, backtest and email report
+        env:
+          MAIL_SMTP_HOST: ${{ secrets.MAIL_SMTP_HOST }}
+          MAIL_SMTP_PORT: ${{ secrets.MAIL_SMTP_PORT }}
+          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python scripts/daily_archive.py
 
-      - name: Commit and push updated data
+      - name: Commit and push updated data and charts
         run: |
-          if git diff --quiet data/ && [ -z "$(git ls-files --others --exclude-standard data/)" ]; then
-            echo "No data changes to commit."
+          if git diff --quiet data/ charts/ && [ -z "$(git ls-files --others --exclude-standard data/ charts/)" ]; then
+            echo "No data or chart changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
-          git commit -m "chore: daily port weather & backtest archive ($(date -u +%Y-%m-%d))"
+          git add data/ charts/
+          git commit -m "chore: daily port weather, HD chart & backtest archive ($(date -u +%Y-%m-%d))"
           git push
