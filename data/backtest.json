@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26 17:01 CST",
+  "generated_at": "2026-12-26 16:45 CST",
   "metar_60d": {
     "window_start": "2026-10-27",
     "window_end": "2026-12-25",
@@ -354,8 +354,8 @@
     },
     {
       "date": "2026-12-26",
-      "pgua_queue_tons_10k": 0.0,
-      "pgua_med_wait_d": null,
+      "pgua_queue_tons_10k": 69.64,
+      "pgua_med_wait_d": 15.1,
       "pgua_fcst_d0_rh": 1,
       "pgua_act_d0_rh": null,
       "pgua_act_7d_rh": 8,
@@ -369,7 +369,7 @@
     }
   ],
   "congestion_meta": {
-    "complete_days": 0,
+    "complete_days": 1,
     "lag_min_days": 14,
     "lag_ready": false
   }

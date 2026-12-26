@@ -358,25 +358,34 @@ def main() -> None:
             steps.append(("Open-Meteo 港口/走廊天气", False, str(exc)[:120]))
             raise
 
-        # 3. 实时排船抓取
+        # 3. 实时排船抓取（双港独立容错，空页/拦截绝不覆盖已有有效数据）
         santos_raw = None
         pgua_raw = None
-        lineup = existing_snap.get("lineup")
+        prev_lu = existing_snap.get("lineup") or {}
+        lineup = {"paranagua": prev_lu.get("paranagua"), "santos": prev_lu.get("santos")} if prev_lu else None
+
         try:
             santos_raw = fetch_santos(now_br)
-            pgua_raw = fetch_paranagua(now_br)
-            lineup = _lineup_from_raw(santos_raw, pgua_raw)
-            print("LINEUP_FETCHED: OK")
-            steps.append((
-                "桑托斯/巴拉那瓜实时排船",
-                True,
-                f"巴拉那瓜排队 {lineup['paranagua']['queue_count']} 艘，桑托斯锚泊 {lineup['santos']['anchored_count']} 艘",
-            ))
+            s_part = _lineup_from_raw(santos_raw, {"emissao": "", "sections": {k: [] for k in ("ATRACADOS", "PROGRAMADOS", "LINE UP", "PRÉ-LINE UP", "ANUNCIADOS", "DESPACHADOS")}})["santos"]
+            lineup = {"paranagua": (lineup or {}).get("paranagua"), "santos": s_part}
+            steps.append(("桑托斯 APS 实时排船", True, f"锚泊 {s_part['anchored_count']} 艘 / {s_part['anchored_tons_10k']} 万t"))
         except Exception as exc:
-            print("WARN lineup fetch failed (keeping previous):", exc)
-            steps.append(("桑托斯/巴拉那瓜实时排船", False, f"沿用旧快照：{str(exc)[:100]}"))
+            print("WARN Santos lineup fetch failed (keeping previous):", exc)
+            steps.append(("桑托斯 APS 实时排船", False, f"沿用旧快照：{str(exc)[:100]}"))
 
-        # 4. 云端生成中文高清图
+        try:
+            pgua_raw = fetch_paranagua(now_br)
+            p_part = _lineup_from_raw({"anchored_grain": [], "berthed_grain": [], "anchored_sugar": []}, pgua_raw)["paranagua"]
+            lineup = {"paranagua": p_part, "santos": (lineup or {}).get("santos")}
+            steps.append(("巴拉那瓜 COREX 实时排船", True, f"排队 {p_part['queue_count']} 艘 / {p_part['queue_tons_10k']} 万t ({p_part['emissao']})"))
+        except Exception as exc:
+            print("WARN Paranaguá lineup fetch failed (keeping previous):", exc)
+            steps.append(("巴拉那瓜 COREX 实时排船", False, f"沿用旧快照：{str(exc)[:140]}"))
+
+        if lineup and not lineup.get("paranagua") and not lineup.get("santos"):
+            lineup = None
+
+        # 4. 云端生成中文高清图（仅当双港均为当日有效数据时重绘，避免覆盖出空图）
         charts_list = list(existing_snap.get("charts") or [])
         cong_name = f"br_port_congestion_{run_date}.jpg"
         cong_dst = CHARTS_DIR / cong_name
@@ -400,7 +409,12 @@ def main() -> None:
                 print("WARN chart render failed:", exc)
                 steps.append(("云端中文高清图渲染", False, str(exc)[:120]))
         else:
-            steps.append(("云端中文高清图渲染", False, "缺少当日排船数据，跳过重绘"))
+            missing = []
+            if not santos_raw:
+                missing.append("桑托斯")
+            if not pgua_raw:
+                missing.append("巴拉那瓜")
+            steps.append(("云端中文高清图渲染", False, f"缺少 {'/'.join(missing)} 有效排船数据，保留现有图表"))
 
         # 5. 保存快照与 dates.json
         payload = {

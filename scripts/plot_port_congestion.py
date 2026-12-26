@@ -21,7 +21,9 @@ from PIL import Image
 from fonts_config import mpl_font
 
 HDRS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36"
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
 }
 SANTOS_FUNDEADOS_URL = "https://www.portodesantos.com.br/informacoes-operacionais/operacoes-portuarias/navegacao-e-movimento-de-navios/navios-fundeados/"
 SANTOS_ATRACADOS_URL = "https://www.portodesantos.com.br/informacoes-operacionais/operacoes-portuarias/navegacao-e-movimento-de-navios/atracados-porto-terminais/"
@@ -88,7 +90,10 @@ def _parse_dt(s: str) -> dt.datetime | None:
 
 def fetch_santos(now_br: dt.datetime) -> dict:
     sf_html = urllib.request.urlopen(urllib.request.Request(SANTOS_FUNDEADOS_URL, headers=HDRS), timeout=25).read().decode("utf-8", errors="ignore")
-    sf_rows = _parse_tables(sf_html)[0][1:]
+    sf_tables = _parse_tables(sf_html)
+    if not sf_tables or len(sf_tables[0]) < 2:
+        raise RuntimeError(f"Santos fundeados empty/blocked (tables={len(sf_tables)}, len={len(sf_html)})")
+    sf_rows = sf_tables[0][1:]
 
     anchored_grain, anchored_sugar, outliers = [], [], []
     for r in sf_rows:
@@ -118,6 +123,9 @@ def fetch_santos(now_br: dt.datetime) -> dict:
         emb = _parse_br_num(r[8])
         if cat and emb > 0:
             berthed_grain.append({"ship": r[1], "cat": cat, "wt": emb, "berth": r[0]})
+
+    if len(anchored_grain) + len(berthed_grain) == 0:
+        raise RuntimeError(f"Santos parsed 0 grain vessels (anchored_rows={len(sf_rows)}, berthed_rows={len(sa_rows)})")
 
     return {
         "total_anchored": len(sf_rows),
@@ -164,6 +172,13 @@ def fetch_paranagua(now_br: dt.datetime) -> dict:
                 "actual_wait": actual_wait,
                 "port_stay": port_stay,
             })
+
+    total_active = sum(len(sections[k]) for k in ("ATRACADOS", "PROGRAMADOS", "LINE UP", "PRÉ-LINE UP"))
+    if not emit_txt or total_active == 0:
+        snippet = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))[:160].strip()
+        raise RuntimeError(
+            f"Paranaguá COREX lineup empty/blocked (tables={len(tbs)}, html_len={len(html)}, active={total_active}, snippet={snippet!r})"
+        )
 
     return {"emissao": emit_txt, "sections": sections}
 
