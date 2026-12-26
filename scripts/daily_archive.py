@@ -35,6 +35,7 @@ from br_logistics_weather import (
     summarize_ports,
 )
 from plot_port_congestion import build_chart, fetch_paranagua, fetch_santos
+from plot_port_weather import build_weather_chart
 
 SITE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = SITE_DIR / "data"
@@ -170,6 +171,16 @@ def _infer_smtp(username: str) -> tuple[str, int]:
     return mapping.get(domain, ("", 465))
 
 
+def _find_latest_aps_combo() -> tuple[Path, str] | tuple[None, None]:
+    matches = sorted(CHARTS_DIR.glob("br_aps_weather_combo_????????.jpg"), reverse=True)
+    if not matches:
+        return None, None
+    p = matches[0]
+    ds = p.stem.rsplit("_", 1)[-1]
+    label = f"{ds[:4]}-{ds[4:6]}-{ds[6:]}" if len(ds) == 8 and ds.isdigit() else ds
+    return p, label
+
+
 def _send_execution_email(
     *,
     date_label: str,
@@ -179,7 +190,7 @@ def _send_execution_email(
     weather: dict | None,
     corex_latest: dict | None,
     backtest_path: Path | None,
-    chart_path: Path | None,
+    chart_paths: list[tuple[Path, str]],
 ) -> None:
     username = os.getenv("MAIL_USERNAME", "").strip()
     password = os.getenv("MAIL_PASSWORD", "").strip()
@@ -265,6 +276,12 @@ def _send_execution_email(
 
     hl_html = "".join(f"<li style='margin:4px 0'>{html.escape(h)}</li>" for h in highlights)
     run_link_html = f" &nbsp;|&nbsp; <a href='{html.escape(run_url)}'>查看 Actions 日志</a>" if run_url else ""
+    attach_note = ""
+    valid_charts = [(p, desc) for p, desc in chart_paths if p and p.exists()]
+    if valid_charts:
+        items_li = "".join(f"<li>{html.escape(desc)}（<code>{html.escape(p.name)}</code>）</li>" for p, desc in valid_charts)
+        attach_note = f"<div style='font-size:12px;color:#475569;margin-top:10px'><strong>附件图表：</strong><ul style='margin:4px 0 0;padding-left:18px'>{items_li}</ul></div>"
+
     html_body = f"""
     <div style="font-family:'Microsoft YaHei',Arial,sans-serif;max-width:720px;margin:0 auto;color:#0f172a;line-height:1.6">
       <div style="background:#0f172a;color:#fff;padding:14px 18px;border-radius:8px 8px 0 0">
@@ -286,7 +303,7 @@ def _send_execution_email(
         <div style="font-size:13px;padding-top:10px;border-top:1px solid #e2e8f0">
           <a href="{DASHBOARD_URL}" style="color:#1d4ed8;font-weight:700">打开在线监测看板</a>{run_link_html}
         </div>
-        {'<div style="font-size:12px;color:#64748b;margin-top:8px">附件：今日云端生成的巴西核心粮港拥堵与发船天气高清中文图。</div>' if chart_path and chart_path.exists() else ''}
+        {attach_note}
       </div>
     </div>
     """
@@ -298,12 +315,12 @@ def _send_execution_email(
     msg.set_content("\n".join(lines_txt))
     msg.add_alternative(html_body, subtype="html")
 
-    if chart_path and chart_path.exists():
+    for c_path, _ in valid_charts:
         msg.add_attachment(
-            chart_path.read_bytes(),
+            c_path.read_bytes(),
             maintype="image",
             subtype="jpeg",
-            filename=chart_path.name,
+            filename=c_path.name,
         )
 
     if port == 465:
@@ -332,7 +349,7 @@ def main() -> None:
     weather: dict | None = None
     lineup: dict | None = None
     corex_latest: dict | None = None
-    chart_path: Path | None = None
+    email_charts: list[tuple[Path, str]] = []
     bt_path: Path | None = None
     fatal_exc: BaseException | None = None
 
@@ -385,8 +402,21 @@ def main() -> None:
         if lineup and not lineup.get("paranagua") and not lineup.get("santos"):
             lineup = None
 
-        # 4. 云端生成中文高清图（仅当双港均为当日有效数据时重绘，避免覆盖出空图）
+        # 4. 云端生成中文高清图（拥堵图 + 独立港口降雨停装与内陆走廊预报图）
         charts_list = list(existing_snap.get("charts") or [])
+        wx_name = f"br_port_weather_forecast_{run_date}.jpg"
+        wx_dst = CHARTS_DIR / wx_name
+        if weather:
+            try:
+                build_weather_chart(run_date, wx_data=weather, out_jpg=wx_dst)
+                email_charts.append((wx_dst, f"港口7天降雨停装与内陆走廊10天预报图（{date_label}）"))
+                charts_list = [c for c in charts_list if c.get("path") != f"charts/{wx_name}"]
+                charts_list.insert(0, {"title": f"巴西港口7天降雨停装与内陆走廊10天预报（{date_label}）", "path": f"charts/{wx_name}"})
+                steps.append(("港口降雨预报图渲染", True, f"{wx_name} ({wx_dst.stat().st_size // 1024} KB)"))
+            except Exception as exc:
+                print("WARN weather chart render failed:", exc)
+                steps.append(("港口降雨预报图渲染", False, str(exc)[:120]))
+
         cong_name = f"br_port_congestion_{run_date}.jpg"
         cong_dst = CHARTS_DIR / cong_name
         if santos_raw and pgua_raw and weather:
@@ -399,22 +429,26 @@ def main() -> None:
                     corex_latest=corex_latest,
                     out_jpg=cong_dst,
                 )
-                chart_path = cong_dst
+                email_charts.insert(0, (cong_dst, f"核心粮港拥堵与发船天气现状图（{date_label}）"))
                 title = f"巴西核心粮港拥堵与发船天气现状（{date_label}）"
                 # 去重更新同名图条目，同时保留本地推上来的 APS 融合图
                 charts_list = [c for c in charts_list if c.get("path") != f"charts/{cong_name}"]
                 charts_list.insert(0, {"title": title, "path": f"charts/{cong_name}"})
-                steps.append(("云端中文高清图渲染", True, f"{cong_name} ({cong_dst.stat().st_size // 1024} KB)"))
+                steps.append(("云端中文拥堵图渲染", True, f"{cong_name} ({cong_dst.stat().st_size // 1024} KB)"))
             except Exception as exc:
                 print("WARN chart render failed:", exc)
-                steps.append(("云端中文高清图渲染", False, str(exc)[:120]))
+                steps.append(("云端中文拥堵图渲染", False, str(exc)[:120]))
         else:
             missing = []
             if not santos_raw:
                 missing.append("桑托斯")
             if not pgua_raw:
                 missing.append("巴拉那瓜")
-            steps.append(("云端中文高清图渲染", False, f"缺少 {'/'.join(missing)} 有效排船数据，保留现有图表"))
+            steps.append(("云端中文拥堵图渲染", False, f"缺少 {'/'.join(missing)} 有效排船数据，保留现有图表"))
+
+        aps_path, aps_date = _find_latest_aps_combo()
+        if aps_path is not None:
+            email_charts.append((aps_path, f"全港排船水位×7天降雨融合图（APS 周报 PDF 日期：{aps_date}）"))
 
         # 5. 保存快照与 dates.json
         payload = {
@@ -462,7 +496,7 @@ def main() -> None:
                 weather=weather,
                 corex_latest=corex_latest,
                 backtest_path=bt_path,
-                chart_path=chart_path,
+                chart_paths=email_charts,
             )
         except Exception as mail_exc:
             print("WARN email notification failed:", mail_exc)
