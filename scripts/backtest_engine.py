@@ -93,18 +93,42 @@ def _fetch_om_historical_hourly(lat: float, lon: float, start_d: dt.date, end_d:
     return {t.replace("T", " "): (p or 0.0) for t, p in zip(h["time"], h["precipitation"])}
 
 
+def _fetch_om_historical_hourly_batch(
+    stations: list[tuple[str, str, str, float, float]],
+    start_d: dt.date,
+    end_d: dt.date,
+) -> dict[str, dict[str, float]]:
+    q = urllib.parse.urlencode({
+        "latitude": ",".join(f"{s[3]:.4f}" for s in stations),
+        "longitude": ",".join(f"{s[4]:.4f}" for s in stations),
+        "start_date": start_d.isoformat(),
+        "end_date": end_d.isoformat(),
+        "hourly": "precipitation",
+        "timezone": BR_TZ,
+    })
+    url = f"https://historical-forecast-api.open-meteo.com/v1/forecast?{q}"
+    raw = json.loads(_fetch_text(url, timeout=60))
+    items = raw if isinstance(raw, list) else [raw]
+    out: dict[str, dict[str, float]] = {}
+    for s, item in zip(stations, items):
+        h = item["hourly"]
+        out[s[2]] = {t.replace("T", " "): (p or 0.0) for t, p in zip(h["time"], h["precipitation"])}
+    return out
+
+
 def run_metar_backtest(end_d: dt.date, lookback_days: int = 60) -> dict:
     """过去 N 天 Open-Meteo 历史预报 vs 5 港真实 METAR 观测准度回测。"""
     start_d = end_d - dt.timedelta(days=lookback_days - 1)
     expected_hours = lookback_days * 24
     metar = _fetch_metar_window([s[2] for s in METAR_STATIONS], start_d, end_d)
+    om_by_icao = _fetch_om_historical_hourly_batch(METAR_STATIONS, start_d, end_d)
 
     port_stats = []
     for key, label, icao, lat, lon in METAR_STATIONS:
         obs = metar.get(icao, {})
         if len(obs) < 100:
             continue
-        om = _fetch_om_historical_hourly(lat, lon, start_d, end_d)
+        om = om_by_icao.get(icao, {})
         common = sorted(set(obs.keys()) & set(om.keys()))
         if not common:
             continue

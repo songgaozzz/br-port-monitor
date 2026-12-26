@@ -434,7 +434,7 @@ def main() -> None:
             encoding="utf-8",
         )
 
-        # 6. 自动回测引擎
+        # 6. 自动回测引擎（如 Open-Meteo 云端偶发 429，保留现有 backtest.json 并写入邮件告警）
         try:
             bt_path = run_backtest(SITE_DIR)
             bt = json.loads(bt_path.read_text(encoding="utf-8"))
@@ -444,9 +444,10 @@ def main() -> None:
                 f"METAR {len(bt['metar_60d']['ports'])}港 / COREX {bt['corex_berth']['sample_count']}期 / 核验 {bt['lead_time']['total_evals']}条",
             ))
         except Exception as exc:
-            print("WARN backtest failed:", exc)
-            steps.append(("自动回测引擎", False, str(exc)[:120]))
-            raise
+            prev_bt = DATA_DIR / "backtest.json"
+            bt_path = prev_bt if prev_bt.exists() else None
+            print("WARN backtest failed (keeping previous backtest.json):", exc)
+            steps.append(("自动回测引擎", False, f"沿用旧回测结果：{str(exc)[:110]}"))
     except BaseException as exc:
         fatal_exc = exc
         traceback.print_exc()
