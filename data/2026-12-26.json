@@ -1,7 +1,7 @@
 {
   "date": "20261226",
   "date_label": "2026-12-26",
-  "generated_at": "2026-12-26 17:25 CST",
+  "generated_at": "2026-12-26 17:32 CST",
   "weather": {
     "ports": [
       {
@@ -1232,7 +1232,7 @@
   },
   "lineup": {
     "paranagua": {
-      "emissao": "Emissão: 26/12/2026 06:25",
+      "emissao": "Emissão: 26/12/2026 06:32",
       "queue_count": 11,
       "queue_tons_10k": 69.64,
       "queue_median_wait_d": 15.2,
@@ -1355,7 +1355,7 @@
           "berth": "212",
           "cat": "豆粕",
           "tons": 66500.0,
-          "wait_now": 26.776173019131946,
+          "wait_now": 26.780592802708334,
           "actual_wait": 26.2,
           "port_stay": null
         },
@@ -1364,7 +1364,7 @@
           "berth": "213",
           "cat": "玉米",
           "tons": 77000.0,
-          "wait_now": 4.997006352465277,
+          "wait_now": 5.001426136041666,
           "actual_wait": 2.4,
           "port_stay": null
         },
@@ -1373,7 +1373,7 @@
           "berth": "214",
           "cat": "豆粕",
           "tons": 67000.0,
-          "wait_now": 31.913673019131945,
+          "wait_now": 31.918092802708333,
           "actual_wait": 28.3,
           "port_stay": null
         }
@@ -1605,7 +1605,7 @@
           "cargo": "玉米",
           "terminal": "SUG.26",
           "wt": 66000.0,
-          "wait_d": 1.2
+          "wait_d": 1.3
         },
         {
           "ship": "STAR ISLAND PROGRAMADO",
@@ -1662,6 +1662,10 @@
     {
       "title": "巴西核心粮港拥堵与发船天气现状（2026-12-26）",
       "path": "charts/br_port_congestion_20261226.jpg"
+    },
+    {
+      "title": "巴西港口7天降雨停装与内陆走廊10天预报（2026-12-26）",
+      "path": "charts/br_port_weather_forecast_20261226.jpg"
     },
     {
       "title": "巴西全港农产品排船水位 × 7天天气停装风险（2026-12-26）",
