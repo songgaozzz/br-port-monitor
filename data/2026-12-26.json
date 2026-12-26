@@ -1,7 +1,7 @@
 {
   "date": "20261226",
   "date_label": "2026-12-26",
-  "generated_at": "2026-12-26 17:32 CST",
+  "generated_at": "2026-12-26 17:40 CST",
   "weather": {
     "ports": [
       {
@@ -1232,7 +1232,7 @@
   },
   "lineup": {
     "paranagua": {
-      "emissao": "Emissão: 26/12/2026 06:32",
+      "emissao": "Emissão: 26/12/2026 06:40",
       "queue_count": 11,
       "queue_tons_10k": 69.64,
       "queue_median_wait_d": 15.2,
@@ -1254,7 +1254,7 @@
           "berth": "212",
           "cat": "大豆",
           "tons": 66215.0,
-          "wait_now": 35.1,
+          "wait_now": 35.2,
           "actual_wait": null,
           "port_stay": null
         },
@@ -1344,7 +1344,7 @@
           "berth": "212",
           "cat": "小麦/高粱",
           "tons": 60000.0,
-          "wait_now": 0.6,
+          "wait_now": 0.7,
           "actual_wait": null,
           "port_stay": null
         }
@@ -1355,7 +1355,7 @@
           "berth": "212",
           "cat": "豆粕",
           "tons": 66500.0,
-          "wait_now": 26.780592802708334,
+          "wait_now": 26.786194656874997,
           "actual_wait": 26.2,
           "port_stay": null
         },
@@ -1364,7 +1364,7 @@
           "berth": "213",
           "cat": "玉米",
           "tons": 77000.0,
-          "wait_now": 5.001426136041666,
+          "wait_now": 5.007027990208334,
           "actual_wait": 2.4,
           "port_stay": null
         },
@@ -1373,7 +1373,7 @@
           "berth": "214",
           "cat": "豆粕",
           "tons": 67000.0,
-          "wait_now": 31.918092802708333,
+          "wait_now": 31.923694656874996,
           "actual_wait": 28.3,
           "port_stay": null
         }
@@ -1533,7 +1533,7 @@
           "cargo": "玉米",
           "terminal": "TEG",
           "wt": 69900.0,
-          "wait_d": 7.4
+          "wait_d": 7.5
         },
         {
           "ship": "AZALEA PROGRAMADO",
