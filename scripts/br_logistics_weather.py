@@ -9,7 +9,10 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
+import random
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zoneinfo
@@ -75,19 +78,55 @@ CORRIDORS: list[CorridorNode] = [
 ]
 
 
-def fetch_json_with_retry(base_url: str, params: dict[str, str], attempts: int = 5) -> list[dict] | dict:
-    """带指数退避重试的 Open-Meteo JSON 拉取。"""
-    url = f"{base_url}?{urllib.parse.urlencode(params)}"
+def _parse_retry_after(header_val: str | None) -> float | None:
+    if not header_val:
+        return None
+    try:
+        return max(1.0, min(120.0, float(header_val.strip())))
+    except ValueError:
+        return None
+
+
+def fetch_json_with_retry(base_url: str, params: dict[str, str], attempts: int = 6) -> list[dict] | dict:
+    """带 Retry-After、抖动指数退避与响应体诊断的 Open-Meteo JSON 拉取。"""
+    req_params = dict(params)
+    api_key = os.getenv("OPEN_METEO_API_KEY", "").strip()
+    target_url = base_url
+    if api_key and "open-meteo.com" in base_url:
+        req_params["apikey"] = api_key
+        if base_url.startswith("https://api.open-meteo.com/"):
+            target_url = base_url.replace("https://api.open-meteo.com/", "https://customer-api.open-meteo.com/", 1)
+    url = f"{target_url}?{urllib.parse.urlencode(req_params)}"
     last_err: Exception | None = None
+    last_detail = ""
     for i in range(attempts):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA_OM})
             with urllib.request.urlopen(req, timeout=90) as resp:
                 return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            last_err = exc
+            body = ""
+            try:
+                body = exc.read().decode("utf-8", errors="ignore").strip()[:220]
+            except Exception:
+                pass
+            last_detail = f" ({body})" if body else ""
+            if exc.code not in (429, 500, 502, 503, 504):
+                break
+            retry_after = _parse_retry_after(exc.headers.get("Retry-After") if exc.headers else None)
+            wait_s = retry_after if retry_after is not None else min(65.0, 8.0 * (2 ** i)) + random.uniform(1.0, 5.0)
+            print(f"WARN HTTP {exc.code} from {target_url}{last_detail}; retry {i + 1}/{attempts} in {wait_s:.1f}s")
+            if i < attempts - 1:
+                time.sleep(wait_s)
         except Exception as exc:
             last_err = exc
-            time.sleep(4 * (i + 1))
-    raise RuntimeError(f"请求失败 {base_url}: {last_err}")
+            last_detail = ""
+            wait_s = min(45.0, 6.0 * (i + 1)) + random.uniform(0.5, 3.0)
+            print(f"WARN error from {target_url}: {exc}; retry {i + 1}/{attempts} in {wait_s:.1f}s")
+            if i < attempts - 1:
+                time.sleep(wait_s)
+    raise RuntimeError(f"请求失败 {base_url}: {last_err}{last_detail}")
 
 
 def _as_list(payload: list[dict] | dict) -> list[dict]:
