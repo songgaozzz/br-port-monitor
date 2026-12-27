@@ -2,8 +2,8 @@ name: Daily Port Weather & Backtest Archive
 
 on:
   schedule:
-    # 每天 12:30 UTC (巴西 09:30 BRT / 北京 20:30 CST) 运行，避开巴拉那瓜 07:00 BRT 日报发布尖峰
-    - cron: "30 12 * * *"
+    # 每天 12:17 UTC (巴西 09:17 BRT / 北京 20:17 CST) 运行，避开整点/半点 GitHub Actions 拥堵与 Open-Meteo 尖峰
+    - cron: "17 12 * * *"
   workflow_dispatch:
 
 permissions:
@@ -12,7 +12,7 @@ permissions:
 jobs:
   archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -41,6 +41,7 @@ jobs:
         run: python scripts/daily_archive.py
 
       - name: Commit and push updated data and charts
+        if: ${{ !cancelled() }}
         run: |
           if git diff --quiet data/ charts/ && [ -z "$(git ls-files --others --exclude-standard data/ charts/)" ]; then
             echo "No data or chart changes to commit."
