@@ -9,7 +9,11 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import json
+import os
+import random
 import re
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -120,6 +124,45 @@ def parse_corex_pdf(pdf_bytes: bytes) -> dict:
     }
 
 
+def _fetch_om_json(base_url: str, params: dict[str, str], attempts: int = 4) -> dict:
+    req_params = dict(params)
+    api_key = os.getenv("OPEN_METEO_API_KEY", "").strip()
+    target_url = base_url
+    if api_key and "open-meteo.com" in base_url:
+        req_params["apikey"] = api_key
+        if base_url.startswith("https://api.open-meteo.com/"):
+            target_url = base_url.replace("https://api.open-meteo.com/", "https://customer-api.open-meteo.com/", 1)
+    url = f"{target_url}?{urllib.parse.urlencode(req_params)}"
+    last_err: Exception | None = None
+    for i in range(attempts):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            last_err = exc
+            body = ""
+            try:
+                body = exc.read().decode("utf-8", errors="ignore").strip()[:200]
+            except Exception:
+                pass
+            if exc.code not in (429, 500, 502, 503, 504):
+                raise RuntimeError(f"HTTP {exc.code} from {target_url}: {body}") from exc
+            ra = exc.headers.get("Retry-After") if exc.headers else None
+            try:
+                wait_s = max(1.0, min(90.0, float(ra))) if ra else min(45.0, 6.0 * (2 ** i)) + random.uniform(1.0, 4.0)
+            except ValueError:
+                wait_s = min(45.0, 6.0 * (2 ** i)) + random.uniform(1.0, 4.0)
+            print(f"WARN COREX OM HTTP {exc.code} ({body}); retry {i + 1}/{attempts} in {wait_s:.1f}s")
+            if i < attempts - 1:
+                time.sleep(wait_s)
+        except Exception as exc:
+            last_err = exc
+            if i < attempts - 1:
+                time.sleep(4.0 * (i + 1) + random.uniform(0.5, 2.5))
+    raise RuntimeError(f"请求失败 {base_url}: {last_err}")
+
+
 def fetch_paranagua_window_weather(window_start: str, window_end: str) -> dict:
     """获取巴拉那瓜对应 24h 窗口的 Open-Meteo 逐小时降雨、高湿毛毛雨与湿度实况。"""
     s_date = window_start[:10]
@@ -127,43 +170,54 @@ def fetch_paranagua_window_weather(window_start: str, window_end: str) -> dict:
     start_iso = window_start.replace(" ", "T")
     end_iso = window_end.replace(" ", "T")
 
-    q = urllib.parse.urlencode({
-        "latitude": f"{PARANAGUA_LAT:.4f}",
-        "longitude": f"{PARANAGUA_LON:.4f}",
-        "hourly": "precipitation,relative_humidity_2m,wind_speed_10m",
-        "past_days": "5",
-        "forecast_days": "2",
-        "timezone": BR_TZ,
-    })
-    url = f"https://api.open-meteo.com/v1/forecast?{q}"
-    data = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30).read())
-    h = data["hourly"]
-
-    rows = [
-        (t, p or 0.0, rh or 0.0, w or 0.0)
-        for t, p, rh, w in zip(h["time"], h["precipitation"], h["relative_humidity_2m"], h["wind_speed_10m"])
-        if start_iso <= t < end_iso
-    ]
-    if not rows:
-        # 若窗口更早，回退到 historical-forecast-api
-        q2 = urllib.parse.urlencode({
-            "latitude": f"{PARANAGUA_LAT:.4f}",
-            "longitude": f"{PARANAGUA_LON:.4f}",
-            "start_date": s_date,
-            "end_date": e_date,
-            "hourly": "precipitation,relative_humidity_2m,wind_speed_10m",
-            "timezone": BR_TZ,
-        })
-        d2 = json.loads(urllib.request.urlopen(
-            urllib.request.Request(f"https://historical-forecast-api.open-meteo.com/v1/forecast?{q2}", headers={"User-Agent": UA}),
-            timeout=30,
-        ).read())
-        h2 = d2["hourly"]
+    rows = []
+    primary_err: Exception | None = None
+    try:
+        data = _fetch_om_json(
+            "https://api.open-meteo.com/v1/forecast",
+            {
+                "latitude": f"{PARANAGUA_LAT:.4f}",
+                "longitude": f"{PARANAGUA_LON:.4f}",
+                "hourly": "precipitation,relative_humidity_2m,wind_speed_10m",
+                "past_days": "5",
+                "forecast_days": "2",
+                "timezone": BR_TZ,
+            },
+            attempts=4,
+        )
+        h = data["hourly"]
         rows = [
             (t, p or 0.0, rh or 0.0, w or 0.0)
-            for t, p, rh, w in zip(h2["time"], h2["precipitation"], h2["relative_humidity_2m"], h2["wind_speed_10m"])
+            for t, p, rh, w in zip(h["time"], h["precipitation"], h["relative_humidity_2m"], h["wind_speed_10m"])
             if start_iso <= t < end_iso
         ]
+    except Exception as exc:
+        primary_err = exc
+        print(f"WARN primary Open-Meteo forecast failed for COREX window, trying historical-forecast-api: {exc}")
+
+    if not rows:
+        # 窗口更早或主 forecast 接口触发 429 时，回退到 historical-forecast-api
+        try:
+            d2 = _fetch_om_json(
+                "https://historical-forecast-api.open-meteo.com/v1/forecast",
+                {
+                    "latitude": f"{PARANAGUA_LAT:.4f}",
+                    "longitude": f"{PARANAGUA_LON:.4f}",
+                    "start_date": s_date,
+                    "end_date": e_date,
+                    "hourly": "precipitation,relative_humidity_2m,wind_speed_10m",
+                    "timezone": BR_TZ,
+                },
+                attempts=4,
+            )
+            h2 = d2["hourly"]
+            rows = [
+                (t, p or 0.0, rh or 0.0, w or 0.0)
+                for t, p, rh, w in zip(h2["time"], h2["precipitation"], h2["relative_humidity_2m"], h2["wind_speed_10m"])
+                if start_iso <= t < end_iso
+            ]
+        except Exception as exc:
+            raise RuntimeError(f"COREX 窗口气象获取失败（primary={primary_err}; fallback={exc}）") from exc
 
     rain_mm = round(sum(r[1] for r in rows), 1)
     h_ge_05 = sum(1 for r in rows if r[1] >= 0.5)
