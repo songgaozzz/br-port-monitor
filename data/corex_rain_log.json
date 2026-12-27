@@ -162,5 +162,47 @@
     "om_h_risk_total": 0,
     "om_avg_rh": 85.2,
     "archived_at": "2026-12-27T02:35:52Z"
+  },
+  {
+    "window_start": "2026-12-26 07:00",
+    "window_end": "2026-12-27 07:00",
+    "report_key": "20261226_20261227",
+    "berths": [
+      {
+        "berth": "BERÇO 201",
+        "ship": "SERELINA",
+        "products": "SOJA",
+        "chuva_hours": 10.17
+      },
+      {
+        "berth": "BERÇO 212",
+        "ship": "SDM BEIHAI",
+        "products": "SOJA/FARELO",
+        "chuva_hours": 10.25
+      },
+      {
+        "berth": "BERÇO 213",
+        "ship": "NIKI",
+        "products": "MILHO",
+        "chuva_hours": 10.08
+      },
+      {
+        "berth": "BERÇO 214",
+        "ship": "CAPE GRECO",
+        "products": "SOJA/FARELO",
+        "chuva_hours": 9.75
+      }
+    ],
+    "grain_avg_chuva_h": 10.06,
+    "grain_max_chuva_h": 10.25,
+    "soy_avg_chuva_h": 10.06,
+    "om_hours": 24,
+    "om_rain_mm": 3.5,
+    "om_h_ge_05": 3,
+    "om_h_ge_02": 4,
+    "om_h_humid_drizzle": 1,
+    "om_h_risk_total": 4,
+    "om_avg_rh": 77.9,
+    "archived_at": "2026-12-27T18:08:25Z"
   }
 ]
