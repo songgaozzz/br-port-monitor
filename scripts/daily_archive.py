@@ -563,7 +563,7 @@ def main() -> None:
             print("WARN COREX PDF archive failed:", exc)
             steps.append(("巴拉那瓜 COREX 日报归档", False, str(exc)[:120]))
 
-        # 2. Open-Meteo 天气
+        # 2. Open-Meteo 天气（失败时不中断后续实时排船归档）
         out_json = DATA_DIR / f"{date_label}.json"
         existing_snap = json.loads(out_json.read_text(encoding="utf-8")) if out_json.exists() else {}
         try:
@@ -571,8 +571,9 @@ def main() -> None:
             steps.append(("Open-Meteo 港口/走廊天气", True, f"{len(weather['ports'])} 港口 × 7天，{len(weather['corridors'])} 走廊 × 10天"))
         except Exception as exc:
             weather = existing_snap.get("weather")
-            steps.append(("Open-Meteo 港口/走廊天气", False, str(exc)[:120]))
-            raise
+            fatal_exc = exc
+            print("WARN Open-Meteo weather failed (continuing with lineup/archive):", exc)
+            steps.append(("Open-Meteo 港口/走廊天气", False, str(exc)[:180]))
 
         # 3. 实时排船抓取（双港独立容错，空页/拦截绝不覆盖已有有效数据）
         santos_raw = None
