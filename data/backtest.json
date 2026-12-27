@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26 17:41 CST",
+  "generated_at": "2026-12-27 10:36 CST",
   "metar_60d": {
     "window_start": "2026-10-27",
     "window_end": "2026-12-25",
@@ -115,10 +115,33 @@
     ]
   },
   "corex_berth": {
-    "sample_count": 3,
+    "sample_count": 4,
     "calibration_ready": false,
     "calibration_min_samples": 15,
     "samples": [
+      {
+        "report_key": "20261225_20261226",
+        "window": "2026-12-25 07:00 ~ 07:00",
+        "actual_grain_avg_h": 0.0,
+        "actual_grain_max_h": 0.0,
+        "actual_tier": "顺畅",
+        "om_rain_mm": 0.0,
+        "om_avg_rh": 85.2,
+        "om_h_ge_05": 0,
+        "om_h_humid_drizzle": 0,
+        "om_h_risk_total": 0,
+        "om_h_ge_02": 0,
+        "tier_05": "顺畅",
+        "tier_risk": "顺畅",
+        "tier_02": "顺畅",
+        "err_ge_05": 0.0,
+        "err_risk_total": 0.0,
+        "err_ge_02": 0.0,
+        "within_3h_05": true,
+        "within_3h_risk": true,
+        "within_3h_02": true,
+        "berths_summary": "BERÇO 212(SOJA/FARELO/MILHO): 0.0h；BERÇO 213(MILHO): 0.0h；BERÇO 214(SOJA/FARELO): 0.0h"
+      },
       {
         "report_key": "20261224_20261225",
         "window": "2026-12-24 07:00 ~ 07:00",
@@ -190,18 +213,18 @@
       }
     ],
     "metrics": {
-      "mae_ge_05_h": 4.08,
-      "bias_ge_05_h": -3.41,
-      "tier4_hit_05": "1/3",
-      "within_3h_hit_05": "2/3",
-      "mae_risk_total_h": 1.92,
-      "bias_risk_total_h": 1.92,
-      "tier4_hit_risk": "2/3",
-      "within_3h_hit_risk": "2/3",
-      "mae_ge_02_h": 1.41,
-      "bias_ge_02_h": 1.26,
-      "tier4_hit_02": "2/3",
-      "within_3h_hit_02": "2/3"
+      "mae_ge_05_h": 3.06,
+      "bias_ge_05_h": -2.56,
+      "tier4_hit_05": "2/4",
+      "within_3h_hit_05": "3/4",
+      "mae_risk_total_h": 1.44,
+      "bias_risk_total_h": 1.44,
+      "tier4_hit_risk": "3/4",
+      "within_3h_hit_risk": "3/4",
+      "mae_ge_02_h": 1.06,
+      "bias_ge_02_h": 0.94,
+      "tier4_hit_02": "3/4",
+      "within_3h_hit_02": "3/4"
     }
   },
   "lead_time": {
@@ -366,6 +389,21 @@
       "santos_act_d0_rh": null,
       "santos_act_7d_rh": 7,
       "santos_act_7d_mm": 13.2
+    },
+    {
+      "date": "2026-12-27",
+      "pgua_queue_tons_10k": 76.61,
+      "pgua_med_wait_d": 14.3,
+      "pgua_fcst_d0_rh": 2,
+      "pgua_act_d0_rh": null,
+      "pgua_act_7d_rh": null,
+      "pgua_act_7d_mm": null,
+      "santos_anchored_tons_10k": 110.95,
+      "santos_med_wait_d": 3.6,
+      "santos_fcst_d0_rh": 0,
+      "santos_act_d0_rh": null,
+      "santos_act_7d_rh": null,
+      "santos_act_7d_mm": null
     }
   ],
   "congestion_meta": {
