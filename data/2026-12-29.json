@@ -1,0 +1,1729 @@
+{
+  "date": "20261229",
+  "date_label": "2026-12-29",
+  "generated_at": "2026-12-29 06:41 CST",
+  "weather": {
+    "ports": [
+      {
+        "key": "santos",
+        "name": "桑托斯 (Santos, SP)",
+        "region": "东南部主力",
+        "daily": [
+          {
+            "date": "2026-12-28",
+            "rain_hours": 6,
+            "humid_drizzle_hours": 8,
+            "risk_hours": 14,
+            "max_rain_streak_h": 4,
+            "rain_mm": 8.3,
+            "max_wind_kmh": 13.0,
+            "max_gust_kmh": 30.2,
+            "max_wave_m": 1.24,
+            "max_swell_m": 0.78,
+            "avg_rh": 86.0,
+            "storm_hours": 3,
+            "level": "🔴"
+          },
+          {
+            "date": "2026-12-29",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 0,
+            "max_rain_streak_h": 0,
+            "rain_mm": 0.2,
+            "max_wind_kmh": 10.9,
+            "max_gust_kmh": 28.8,
+            "max_wave_m": 1.2,
+            "max_swell_m": 0.92,
+            "avg_rh": 86.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          },
+          {
+            "date": "2026-12-30",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 0,
+            "max_rain_streak_h": 0,
+            "rain_mm": 0.0,
+            "max_wind_kmh": 10.2,
+            "max_gust_kmh": 27.7,
+            "max_wave_m": 0.96,
+            "max_swell_m": 0.86,
+            "avg_rh": 88.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          },
+          {
+            "date": "2026-12-31",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 3,
+            "risk_hours": 3,
+            "max_rain_streak_h": 0,
+            "rain_mm": 0.6,
+            "max_wind_kmh": 10.7,
+            "max_gust_kmh": 28.1,
+            "max_wave_m": 1.02,
+            "max_swell_m": 0.88,
+            "avg_rh": 83.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          },
+          {
+            "date": "2027-01-01",
+            "rain_hours": 1,
+            "humid_drizzle_hours": 8,
+            "risk_hours": 9,
+            "max_rain_streak_h": 1,
+            "rain_mm": 4.8,
+            "max_wind_kmh": 10.4,
+            "max_gust_kmh": 30.6,
+            "max_wave_m": 0.98,
+            "max_swell_m": 0.76,
+            "avg_rh": 86.0,
+            "storm_hours": 2,
+            "level": "🟡"
+          },
+          {
+            "date": "2027-01-02",
+            "rain_hours": 6,
+            "humid_drizzle_hours": 6,
+            "risk_hours": 12,
+            "max_rain_streak_h": 6,
+            "rain_mm": 8.0,
+            "max_wind_kmh": 11.0,
+            "max_gust_kmh": 30.6,
+            "max_wave_m": 0.98,
+            "max_swell_m": 0.82,
+            "avg_rh": 86.0,
+            "storm_hours": 3,
+            "level": "🔴"
+          },
+          {
+            "date": "2027-01-03",
+            "rain_hours": 12,
+            "humid_drizzle_hours": 6,
+            "risk_hours": 18,
+            "max_rain_streak_h": 12,
+            "rain_mm": 17.6,
+            "max_wind_kmh": 10.4,
+            "max_gust_kmh": 31.3,
+            "max_wave_m": 1.78,
+            "max_swell_m": 1.3,
+            "avg_rh": 88.0,
+            "storm_hours": 6,
+            "level": "🔴"
+          }
+        ],
+        "total_rain_hours": 25,
+        "total_humid_drizzle_hours": 31,
+        "total_risk_hours": 56,
+        "total_rain_mm": 39.5,
+        "red_days": [
+          "2026-12-28",
+          "2027-01-02",
+          "2027-01-03"
+        ],
+        "yellow_days": [
+          "2027-01-01"
+        ],
+        "peak_wind_kmh": 13.0,
+        "peak_gust_kmh": 31.3,
+        "peak_wave_m": 1.78,
+        "total_storm_hours": 14
+      },
+      {
+        "key": "paranagua",
+        "name": "巴拉那瓜 (Paranaguá, PR)",
+        "region": "南部主力",
+        "daily": [
+          {
+            "date": "2026-12-28",
+            "rain_hours": 3,
+            "humid_drizzle_hours": 12,
+            "risk_hours": 15,
+            "max_rain_streak_h": 3,
+            "rain_mm": 5.7,
+            "max_wind_kmh": 13.2,
+            "max_gust_kmh": 27.7,
+            "max_wave_m": 1.14,
+            "max_swell_m": 0.86,
+            "avg_rh": 91.0,
+            "storm_hours": 0,
+            "level": "🔴"
+          },
+          {
+            "date": "2026-12-29",
+            "rain_hours": 2,
+            "humid_drizzle_hours": 2,
+            "risk_hours": 4,
+            "max_rain_streak_h": 2,
+            "rain_mm": 3.7,
+            "max_wind_kmh": 15.4,
+            "max_gust_kmh": 37.4,
+            "max_wave_m": 1.18,
+            "max_swell_m": 1.02,
+            "avg_rh": 87.0,
+            "storm_hours": 2,
+            "level": "🟡"
+          },
+          {
+            "date": "2026-12-30",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 1,
+            "risk_hours": 1,
+            "max_rain_streak_h": 0,
+            "rain_mm": 0.2,
+            "max_wind_kmh": 10.8,
+            "max_gust_kmh": 28.8,
+            "max_wave_m": 1.0,
+            "max_swell_m": 0.82,
+            "avg_rh": 85.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          },
+          {
+            "date": "2026-12-31",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 1,
+            "risk_hours": 1,
+            "max_rain_streak_h": 0,
+            "rain_mm": 1.2,
+            "max_wind_kmh": 20.2,
+            "max_gust_kmh": 45.4,
+            "max_wave_m": 1.38,
+            "max_swell_m": 0.9,
+            "avg_rh": 82.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          },
+          {
+            "date": "2027-01-01",
+            "rain_hours": 5,
+            "humid_drizzle_hours": 11,
+            "risk_hours": 16,
+            "max_rain_streak_h": 3,
+            "rain_mm": 7.1,
+            "max_wind_kmh": 13.2,
+            "max_gust_kmh": 32.8,
+            "max_wave_m": 1.3,
+            "max_swell_m": 1.02,
+            "avg_rh": 92.0,
+            "storm_hours": 1,
+            "level": "🔴"
+          },
+          {
+            "date": "2027-01-02",
+            "rain_hours": 14,
+            "humid_drizzle_hours": 6,
+            "risk_hours": 20,
+            "max_rain_streak_h": 14,
+            "rain_mm": 23.8,
+            "max_wind_kmh": 16.9,
+            "max_gust_kmh": 34.6,
+            "max_wave_m": 1.24,
+            "max_swell_m": 0.58,
+            "avg_rh": 95.0,
+            "storm_hours": 5,
+            "level": "🔴"
+          },
+          {
+            "date": "2027-01-03",
+            "rain_hours": 7,
+            "humid_drizzle_hours": 6,
+            "risk_hours": 13,
+            "max_rain_streak_h": 7,
+            "rain_mm": 10.8,
+            "max_wind_kmh": 15.8,
+            "max_gust_kmh": 38.2,
+            "max_wave_m": 1.82,
+            "max_swell_m": 1.14,
+            "avg_rh": 90.0,
+            "storm_hours": 0,
+            "level": "🔴"
+          }
+        ],
+        "total_rain_hours": 31,
+        "total_humid_drizzle_hours": 39,
+        "total_risk_hours": 70,
+        "total_rain_mm": 52.5,
+        "red_days": [
+          "2026-12-28",
+          "2027-01-01",
+          "2027-01-02",
+          "2027-01-03"
+        ],
+        "yellow_days": [
+          "2026-12-29"
+        ],
+        "peak_wind_kmh": 20.2,
+        "peak_gust_kmh": 45.4,
+        "peak_wave_m": 1.82,
+        "total_storm_hours": 8
+      },
+      {
+        "key": "sfs",
+        "name": "圣弗朗西斯科 (SFS, SC)",
+        "region": "南部主力",
+        "daily": [
+          {
+            "date": "2026-12-28",
+            "rain_hours": 4,
+            "humid_drizzle_hours": 4,
+            "risk_hours": 8,
+            "max_rain_streak_h": 3,
+            "rain_mm": 4.9,
+            "max_wind_kmh": 15.0,
+            "max_gust_kmh": 34.9,
+            "max_wave_m": 1.08,
+            "max_swell_m": 0.68,
+            "avg_rh": 88.0,
+            "storm_hours": 0,
+            "level": "🟡"
+          },
+          {
+            "date": "2026-12-29",
+            "rain_hours": 4,
+            "humid_drizzle_hours": 4,
+            "risk_hours": 8,
+            "max_rain_streak_h": 2,
+            "rain_mm": 6.6,
+            "max_wind_kmh": 14.2,
+            "max_gust_kmh": 34.2,
+            "max_wave_m": 1.1,
+            "max_swell_m": 0.96,
+            "avg_rh": 89.0,
+            "storm_hours": 1,
+            "level": "🟡"
+          },
+          {
+            "date": "2026-12-30",
+            "rain_hours": 1,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 1,
+            "max_rain_streak_h": 1,
+            "rain_mm": 0.7,
+            "max_wind_kmh": 14.0,
+            "max_gust_kmh": 35.6,
+            "max_wave_m": 0.88,
+            "max_swell_m": 0.74,
+            "avg_rh": 86.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          },
+          {
+            "date": "2026-12-31",
+            "rain_hours": 1,
+            "humid_drizzle_hours": 1,
+            "risk_hours": 2,
+            "max_rain_streak_h": 1,
+            "rain_mm": 1.9,
+            "max_wind_kmh": 22.9,
+            "max_gust_kmh": 51.8,
+            "max_wave_m": 1.26,
+            "max_swell_m": 0.82,
+            "avg_rh": 78.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          },
+          {
+            "date": "2027-01-01",
+            "rain_hours": 8,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 8,
+            "max_rain_streak_h": 5,
+            "rain_mm": 7.3,
+            "max_wind_kmh": 12.2,
+            "max_gust_kmh": 32.0,
+            "max_wave_m": 1.16,
+            "max_swell_m": 0.9,
+            "avg_rh": 83.0,
+            "storm_hours": 0,
+            "level": "🔴"
+          },
+          {
+            "date": "2027-01-02",
+            "rain_hours": 7,
+            "humid_drizzle_hours": 6,
+            "risk_hours": 13,
+            "max_rain_streak_h": 6,
+            "rain_mm": 11.1,
+            "max_wind_kmh": 26.3,
+            "max_gust_kmh": 56.2,
+            "max_wave_m": 1.32,
+            "max_swell_m": 0.72,
+            "avg_rh": 91.0,
+            "storm_hours": 6,
+            "level": "🔴"
+          },
+          {
+            "date": "2027-01-03",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 6,
+            "risk_hours": 6,
+            "max_rain_streak_h": 0,
+            "rain_mm": 3.8,
+            "max_wind_kmh": 19.0,
+            "max_gust_kmh": 50.0,
+            "max_wave_m": 1.62,
+            "max_swell_m": 0.66,
+            "avg_rh": 82.0,
+            "storm_hours": 0,
+            "level": "🟡"
+          }
+        ],
+        "total_rain_hours": 25,
+        "total_humid_drizzle_hours": 21,
+        "total_risk_hours": 46,
+        "total_rain_mm": 36.3,
+        "red_days": [
+          "2027-01-01",
+          "2027-01-02"
+        ],
+        "yellow_days": [
+          "2026-12-28",
+          "2026-12-29",
+          "2027-01-03"
+        ],
+        "peak_wind_kmh": 26.3,
+        "peak_gust_kmh": 56.2,
+        "peak_wave_m": 1.62,
+        "total_storm_hours": 7
+      },
+      {
+        "key": "riogrande",
+        "name": "里奥格兰德 (Rio Grande, RS)",
+        "region": "南部主力",
+        "daily": [
+          {
+            "date": "2026-12-28",
+            "rain_hours": 2,
+            "humid_drizzle_hours": 1,
+            "risk_hours": 3,
+            "max_rain_streak_h": 2,
+            "rain_mm": 2.7,
+            "max_wind_kmh": 23.4,
+            "max_gust_kmh": 46.8,
+            "max_wave_m": 1.52,
+            "max_swell_m": 1.02,
+            "avg_rh": 74.0,
+            "storm_hours": 0,
+            "level": "🟡"
+          },
+          {
+            "date": "2026-12-29",
+            "rain_hours": 2,
+            "humid_drizzle_hours": 3,
+            "risk_hours": 5,
+            "max_rain_streak_h": 2,
+            "rain_mm": 7.1,
+            "max_wind_kmh": 22.4,
+            "max_gust_kmh": 42.5,
+            "max_wave_m": 1.56,
+            "max_swell_m": 1.26,
+            "avg_rh": 83.0,
+            "storm_hours": 1,
+            "level": "🟡"
+          },
+          {
+            "date": "2026-12-30",
+            "rain_hours": 16,
+            "humid_drizzle_hours": 3,
+            "risk_hours": 19,
+            "max_rain_streak_h": 13,
+            "rain_mm": 57.6,
+            "max_wind_kmh": 33.8,
+            "max_gust_kmh": 69.1,
+            "max_wave_m": 1.24,
+            "max_swell_m": 0.8,
+            "avg_rh": 96.0,
+            "storm_hours": 9,
+            "level": "🔴"
+          },
+          {
+            "date": "2026-12-31",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 2,
+            "risk_hours": 2,
+            "max_rain_streak_h": 0,
+            "rain_mm": 1.3,
+            "max_wind_kmh": 24.0,
+            "max_gust_kmh": 46.8,
+            "max_wave_m": 1.72,
+            "max_swell_m": 1.24,
+            "avg_rh": 68.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          },
+          {
+            "date": "2027-01-01",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 0,
+            "max_rain_streak_h": 0,
+            "rain_mm": 0.0,
+            "max_wind_kmh": 15.5,
+            "max_gust_kmh": 37.4,
+            "max_wave_m": 1.1,
+            "max_swell_m": 1.06,
+            "avg_rh": 64.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          },
+          {
+            "date": "2027-01-02",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 0,
+            "max_rain_streak_h": 0,
+            "rain_mm": 0.0,
+            "max_wind_kmh": 17.2,
+            "max_gust_kmh": 40.0,
+            "max_wave_m": 1.36,
+            "max_swell_m": 1.14,
+            "avg_rh": 73.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          },
+          {
+            "date": "2027-01-03",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 0,
+            "max_rain_streak_h": 0,
+            "rain_mm": 0.0,
+            "max_wind_kmh": 16.9,
+            "max_gust_kmh": 40.7,
+            "max_wave_m": 1.52,
+            "max_swell_m": 1.34,
+            "avg_rh": 70.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          }
+        ],
+        "total_rain_hours": 20,
+        "total_humid_drizzle_hours": 9,
+        "total_risk_hours": 29,
+        "total_rain_mm": 68.7,
+        "red_days": [
+          "2026-12-30"
+        ],
+        "yellow_days": [
+          "2026-12-28",
+          "2026-12-29"
+        ],
+        "peak_wind_kmh": 33.8,
+        "peak_gust_kmh": 69.1,
+        "peak_wave_m": 1.72,
+        "total_storm_hours": 10
+      },
+      {
+        "key": "barcarena",
+        "name": "巴卡雷纳 (Barcarena, PA)",
+        "region": "北方弧",
+        "daily": [
+          {
+            "date": "2026-12-28",
+            "rain_hours": 2,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 2,
+            "max_rain_streak_h": 2,
+            "rain_mm": 1.9,
+            "max_wind_kmh": 18.6,
+            "max_gust_kmh": 44.3,
+            "max_wave_m": 0.78,
+            "max_swell_m": 0.3,
+            "avg_rh": 78.0,
+            "storm_hours": 0,
+            "level": "🟡"
+          },
+          {
+            "date": "2026-12-29",
+            "rain_hours": 3,
+            "humid_drizzle_hours": 1,
+            "risk_hours": 4,
+            "max_rain_streak_h": 2,
+            "rain_mm": 3.4,
+            "max_wind_kmh": 20.2,
+            "max_gust_kmh": 46.8,
+            "max_wave_m": 0.9,
+            "max_swell_m": 0.46,
+            "avg_rh": 78.0,
+            "storm_hours": 0,
+            "level": "🟡"
+          },
+          {
+            "date": "2026-12-30",
+            "rain_hours": 5,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 5,
+            "max_rain_streak_h": 5,
+            "rain_mm": 5.1,
+            "max_wind_kmh": 19.4,
+            "max_gust_kmh": 45.7,
+            "max_wave_m": 0.94,
+            "max_swell_m": 0.46,
+            "avg_rh": 85.0,
+            "storm_hours": 0,
+            "level": "🔴"
+          },
+          {
+            "date": "2026-12-31",
+            "rain_hours": 5,
+            "humid_drizzle_hours": 2,
+            "risk_hours": 7,
+            "max_rain_streak_h": 3,
+            "rain_mm": 9.4,
+            "max_wind_kmh": 21.1,
+            "max_gust_kmh": 43.6,
+            "max_wave_m": 0.92,
+            "max_swell_m": 0.4,
+            "avg_rh": 86.0,
+            "storm_hours": 1,
+            "level": "🔴"
+          },
+          {
+            "date": "2027-01-01",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 1,
+            "risk_hours": 1,
+            "max_rain_streak_h": 0,
+            "rain_mm": 2.7,
+            "max_wind_kmh": 15.7,
+            "max_gust_kmh": 41.8,
+            "max_wave_m": 0.86,
+            "max_swell_m": 0.42,
+            "avg_rh": 86.0,
+            "storm_hours": 0,
+            "level": "🟡"
+          },
+          {
+            "date": "2027-01-02",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 1,
+            "risk_hours": 1,
+            "max_rain_streak_h": 0,
+            "rain_mm": 1.2,
+            "max_wind_kmh": 16.4,
+            "max_gust_kmh": 34.6,
+            "max_wave_m": 0.8,
+            "max_swell_m": 0.5,
+            "avg_rh": 83.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          },
+          {
+            "date": "2027-01-03",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 5,
+            "risk_hours": 5,
+            "max_rain_streak_h": 0,
+            "rain_mm": 2.7,
+            "max_wind_kmh": 13.4,
+            "max_gust_kmh": 34.2,
+            "max_wave_m": 0.76,
+            "max_swell_m": 0.54,
+            "avg_rh": 88.0,
+            "storm_hours": 0,
+            "level": "🟡"
+          }
+        ],
+        "total_rain_hours": 15,
+        "total_humid_drizzle_hours": 10,
+        "total_risk_hours": 25,
+        "total_rain_mm": 26.4,
+        "red_days": [
+          "2026-12-30",
+          "2026-12-31"
+        ],
+        "yellow_days": [
+          "2026-12-28",
+          "2026-12-29",
+          "2027-01-01",
+          "2027-01-03"
+        ],
+        "peak_wind_kmh": 21.1,
+        "peak_gust_kmh": 46.8,
+        "peak_wave_m": 0.94,
+        "total_storm_hours": 1
+      },
+      {
+        "key": "itaqui",
+        "name": "伊塔基 (Itaqui, MA)",
+        "region": "北方弧",
+        "daily": [
+          {
+            "date": "2026-12-28",
+            "rain_hours": 3,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 3,
+            "max_rain_streak_h": 3,
+            "rain_mm": 3.5,
+            "max_wind_kmh": 24.7,
+            "max_gust_kmh": 50.4,
+            "max_wave_m": 0.96,
+            "max_swell_m": 0.36,
+            "avg_rh": 75.0,
+            "storm_hours": 0,
+            "level": "🟡"
+          },
+          {
+            "date": "2026-12-29",
+            "rain_hours": 4,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 4,
+            "max_rain_streak_h": 4,
+            "rain_mm": 4.6,
+            "max_wind_kmh": 24.0,
+            "max_gust_kmh": 44.3,
+            "max_wave_m": 1.0,
+            "max_swell_m": 0.4,
+            "avg_rh": 77.0,
+            "storm_hours": 0,
+            "level": "🟡"
+          },
+          {
+            "date": "2026-12-30",
+            "rain_hours": 1,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 1,
+            "max_rain_streak_h": 1,
+            "rain_mm": 1.5,
+            "max_wind_kmh": 26.1,
+            "max_gust_kmh": 55.8,
+            "max_wave_m": 1.16,
+            "max_swell_m": 0.38,
+            "avg_rh": 75.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          },
+          {
+            "date": "2026-12-31",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 0,
+            "max_rain_streak_h": 0,
+            "rain_mm": 0.5,
+            "max_wind_kmh": 26.8,
+            "max_gust_kmh": 53.6,
+            "max_wave_m": 1.12,
+            "max_swell_m": 0.42,
+            "avg_rh": 71.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          },
+          {
+            "date": "2027-01-01",
+            "rain_hours": 3,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 3,
+            "max_rain_streak_h": 3,
+            "rain_mm": 3.6,
+            "max_wind_kmh": 22.2,
+            "max_gust_kmh": 47.9,
+            "max_wave_m": 0.92,
+            "max_swell_m": 0.52,
+            "avg_rh": 75.0,
+            "storm_hours": 0,
+            "level": "🟡"
+          },
+          {
+            "date": "2027-01-02",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 0,
+            "max_rain_streak_h": 0,
+            "rain_mm": 0.6,
+            "max_wind_kmh": 20.5,
+            "max_gust_kmh": 43.2,
+            "max_wave_m": 0.78,
+            "max_swell_m": 0.38,
+            "avg_rh": 77.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          },
+          {
+            "date": "2027-01-03",
+            "rain_hours": 0,
+            "humid_drizzle_hours": 0,
+            "risk_hours": 0,
+            "max_rain_streak_h": 0,
+            "rain_mm": 0.6,
+            "max_wind_kmh": 22.0,
+            "max_gust_kmh": 48.2,
+            "max_wave_m": 0.72,
+            "max_swell_m": 0.46,
+            "avg_rh": 78.0,
+            "storm_hours": 0,
+            "level": "🟢"
+          }
+        ],
+        "total_rain_hours": 11,
+        "total_humid_drizzle_hours": 0,
+        "total_risk_hours": 11,
+        "total_rain_mm": 14.9,
+        "red_days": [],
+        "yellow_days": [
+          "2026-12-28",
+          "2026-12-29",
+          "2027-01-01"
+        ],
+        "peak_wind_kmh": 26.8,
+        "peak_gust_kmh": 55.8,
+        "peak_wave_m": 1.16,
+        "total_storm_hours": 0
+      }
+    ],
+    "corridors": [
+      {
+        "key": "sorriso",
+        "name": "索里索 (Sorriso, MT)",
+        "corridor": "BR-163 起点/早熟产区",
+        "daily": [
+          {
+            "date": "2026-12-28",
+            "rain_mm": 1.1,
+            "rain_hours": 1,
+            "max_temp_c": 33.0,
+            "avg_rh": 77.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2026-12-29",
+            "rain_mm": 0.2,
+            "rain_hours": 0,
+            "max_temp_c": 34.3,
+            "avg_rh": 72.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2026-12-30",
+            "rain_mm": 0.1,
+            "rain_hours": 0,
+            "max_temp_c": 35.5,
+            "avg_rh": 67.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2026-12-31",
+            "rain_mm": 1.7,
+            "rain_hours": 2,
+            "max_temp_c": 36.2,
+            "avg_rh": 63.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2027-01-01",
+            "rain_mm": 1.2,
+            "rain_hours": 0,
+            "max_temp_c": 35.3,
+            "avg_rh": 74.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2027-01-02",
+            "rain_mm": 2.8,
+            "rain_hours": 3,
+            "max_temp_c": 34.0,
+            "avg_rh": 73.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-03",
+            "rain_mm": 12.5,
+            "rain_hours": 3,
+            "max_temp_c": 31.7,
+            "avg_rh": 82.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-04",
+            "rain_mm": 1.2,
+            "rain_hours": 0,
+            "max_temp_c": 33.4,
+            "avg_rh": 76.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2027-01-05",
+            "rain_mm": 3.6,
+            "rain_hours": 0,
+            "max_temp_c": 28.1,
+            "avg_rh": 86.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-06",
+            "rain_mm": 6.8,
+            "rain_hours": 8,
+            "max_temp_c": 30.6,
+            "avg_rh": 81.0,
+            "status": "🟡"
+          }
+        ],
+        "dry_days": 6,
+        "max_dry_streak": 5,
+        "max_wet_streak": 1,
+        "total_rain_mm": 31.2,
+        "avg_rh": 75.0
+      },
+      {
+        "key": "novoprogresso",
+        "name": "新普罗格雷索 (Novo Progresso, PA)",
+        "corridor": "BR-163 中段干线",
+        "daily": [
+          {
+            "date": "2026-12-28",
+            "rain_mm": 6.6,
+            "rain_hours": 5,
+            "max_temp_c": 31.6,
+            "avg_rh": 89.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2026-12-29",
+            "rain_mm": 2.3,
+            "rain_hours": 2,
+            "max_temp_c": 32.9,
+            "avg_rh": 86.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2026-12-30",
+            "rain_mm": 0.9,
+            "rain_hours": 0,
+            "max_temp_c": 33.7,
+            "avg_rh": 79.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2026-12-31",
+            "rain_mm": 18.4,
+            "rain_hours": 8,
+            "max_temp_c": 31.2,
+            "avg_rh": 88.0,
+            "status": "🔴"
+          },
+          {
+            "date": "2027-01-01",
+            "rain_mm": 7.2,
+            "rain_hours": 7,
+            "max_temp_c": 31.4,
+            "avg_rh": 89.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-02",
+            "rain_mm": 5.7,
+            "rain_hours": 7,
+            "max_temp_c": 30.7,
+            "avg_rh": 91.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-03",
+            "rain_mm": 1.8,
+            "rain_hours": 0,
+            "max_temp_c": 31.4,
+            "avg_rh": 85.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2027-01-04",
+            "rain_mm": 4.0,
+            "rain_hours": 2,
+            "max_temp_c": 33.4,
+            "avg_rh": 82.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-05",
+            "rain_mm": 11.8,
+            "rain_hours": 16,
+            "max_temp_c": 27.6,
+            "avg_rh": 95.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-06",
+            "rain_mm": 21.4,
+            "rain_hours": 18,
+            "max_temp_c": 25.2,
+            "avg_rh": 97.0,
+            "status": "🔴"
+          }
+        ],
+        "dry_days": 2,
+        "max_dry_streak": 1,
+        "max_wet_streak": 2,
+        "total_rain_mm": 80.1,
+        "avg_rh": 88.0
+      },
+      {
+        "key": "miritituba",
+        "name": "米里蒂图巴 (Miritituba, PA)",
+        "corridor": "BR-163 终点/河港转运",
+        "daily": [
+          {
+            "date": "2026-12-28",
+            "rain_mm": 1.9,
+            "rain_hours": 1,
+            "max_temp_c": 33.3,
+            "avg_rh": 79.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2026-12-29",
+            "rain_mm": 2.3,
+            "rain_hours": 1,
+            "max_temp_c": 33.7,
+            "avg_rh": 82.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2026-12-30",
+            "rain_mm": 5.0,
+            "rain_hours": 3,
+            "max_temp_c": 33.2,
+            "avg_rh": 82.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2026-12-31",
+            "rain_mm": 11.9,
+            "rain_hours": 4,
+            "max_temp_c": 31.1,
+            "avg_rh": 85.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-01",
+            "rain_mm": 25.4,
+            "rain_hours": 10,
+            "max_temp_c": 29.4,
+            "avg_rh": 89.0,
+            "status": "🔴"
+          },
+          {
+            "date": "2027-01-02",
+            "rain_mm": 9.3,
+            "rain_hours": 6,
+            "max_temp_c": 29.8,
+            "avg_rh": 90.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-03",
+            "rain_mm": 1.8,
+            "rain_hours": 0,
+            "max_temp_c": 32.3,
+            "avg_rh": 85.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2027-01-04",
+            "rain_mm": 1.2,
+            "rain_hours": 2,
+            "max_temp_c": 33.3,
+            "avg_rh": 79.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2027-01-05",
+            "rain_mm": 11.6,
+            "rain_hours": 6,
+            "max_temp_c": 27.5,
+            "avg_rh": 93.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-06",
+            "rain_mm": 13.8,
+            "rain_hours": 10,
+            "max_temp_c": 28.9,
+            "avg_rh": 89.0,
+            "status": "🟡"
+          }
+        ],
+        "dry_days": 3,
+        "max_dry_streak": 2,
+        "max_wet_streak": 2,
+        "total_rain_mm": 84.2,
+        "avg_rh": 85.0
+      },
+      {
+        "key": "rondonopolis",
+        "name": "隆多诺波利斯 (Rondonópolis, MT)",
+        "corridor": "南下铁路枢纽",
+        "daily": [
+          {
+            "date": "2026-12-28",
+            "rain_mm": 3.7,
+            "rain_hours": 2,
+            "max_temp_c": 33.3,
+            "avg_rh": 83.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2026-12-29",
+            "rain_mm": 0.0,
+            "rain_hours": 0,
+            "max_temp_c": 34.9,
+            "avg_rh": 76.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2026-12-30",
+            "rain_mm": 0.0,
+            "rain_hours": 0,
+            "max_temp_c": 36.3,
+            "avg_rh": 70.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2026-12-31",
+            "rain_mm": 0.4,
+            "rain_hours": 0,
+            "max_temp_c": 36.8,
+            "avg_rh": 67.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2027-01-01",
+            "rain_mm": 0.3,
+            "rain_hours": 0,
+            "max_temp_c": 36.7,
+            "avg_rh": 68.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2027-01-02",
+            "rain_mm": 1.5,
+            "rain_hours": 0,
+            "max_temp_c": 35.5,
+            "avg_rh": 73.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2027-01-03",
+            "rain_mm": 6.0,
+            "rain_hours": 6,
+            "max_temp_c": 32.8,
+            "avg_rh": 79.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-04",
+            "rain_mm": 3.0,
+            "rain_hours": 0,
+            "max_temp_c": 32.8,
+            "avg_rh": 82.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-05",
+            "rain_mm": 4.2,
+            "rain_hours": 6,
+            "max_temp_c": 29.3,
+            "avg_rh": 87.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-06",
+            "rain_mm": 4.2,
+            "rain_hours": 0,
+            "max_temp_c": 29.4,
+            "avg_rh": 86.0,
+            "status": "🟡"
+          }
+        ],
+        "dry_days": 5,
+        "max_dry_streak": 5,
+        "max_wet_streak": 0,
+        "total_rain_mm": 23.3,
+        "avg_rh": 77.0
+      },
+      {
+        "key": "dourados",
+        "name": "杜拉杜斯 (Dourados, MS)",
+        "corridor": "中南部集港干线",
+        "daily": [
+          {
+            "date": "2026-12-28",
+            "rain_mm": 4.6,
+            "rain_hours": 4,
+            "max_temp_c": 30.0,
+            "avg_rh": 82.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2026-12-29",
+            "rain_mm": 0.0,
+            "rain_hours": 0,
+            "max_temp_c": 32.9,
+            "avg_rh": 70.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2026-12-30",
+            "rain_mm": 1.2,
+            "rain_hours": 2,
+            "max_temp_c": 34.2,
+            "avg_rh": 64.0,
+            "status": "🟢"
+          },
+          {
+            "date": "2026-12-31",
+            "rain_mm": 4.3,
+            "rain_hours": 3,
+            "max_temp_c": 32.5,
+            "avg_rh": 78.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-01",
+            "rain_mm": 12.6,
+            "rain_hours": 6,
+            "max_temp_c": 31.8,
+            "avg_rh": 90.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-02",
+            "rain_mm": 6.3,
+            "rain_hours": 6,
+            "max_temp_c": 30.1,
+            "avg_rh": 91.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-03",
+            "rain_mm": 9.6,
+            "rain_hours": 8,
+            "max_temp_c": 30.5,
+            "avg_rh": 87.0,
+            "status": "🟡"
+          },
+          {
+            "date": "2027-01-04",
+            "rain_mm": 20.6,
+            "rain_hours": 16,
+            "max_temp_c": 28.0,
+            "avg_rh": 92.0,
+            "status": "🔴"
+          },
+          {
+            "date": "2027-01-05",
+            "rain_mm": 19.0,
+            "rain_hours": 18,
+            "max_temp_c": 27.6,
+            "avg_rh": 93.0,
+            "status": "🔴"
+          },
+          {
+            "date": "2027-01-06",
+            "rain_mm": 4.4,
+            "rain_hours": 0,
+            "max_temp_c": 26.4,
+            "avg_rh": 94.0,
+            "status": "🟡"
+          }
+        ],
+        "dry_days": 2,
+        "max_dry_streak": 2,
+        "max_wet_streak": 2,
+        "total_rain_mm": 82.6,
+        "avg_rh": 84.0
+      }
+    ]
+  },
+  "lineup": {
+    "paranagua": {
+      "emissao": "Emissão: 28/12/2026 19:42",
+      "queue_count": 12,
+      "queue_tons_10k": 76.4,
+      "queue_median_wait_d": 12.9,
+      "departed_72h_tons_10k": 14.4,
+      "queue_vessels": [
+        {
+          "stage": "待靠 (PROGRAMADOS)",
+          "ship": "PENTA",
+          "berth": "212",
+          "cat": "大豆",
+          "tons": 66215.0,
+          "wait_now": 37.7,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "主队列 (LINE UP)",
+          "ship": "ARTUNIS",
+          "berth": "212",
+          "cat": "玉米",
+          "tons": 72200.0,
+          "wait_now": 22.5,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "主队列 (LINE UP)",
+          "ship": "IOLCOS PRIDE",
+          "berth": "212",
+          "cat": "玉米",
+          "tons": 71500.0,
+          "wait_now": 18.0,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "主队列 (LINE UP)",
+          "ship": "SERALIA",
+          "berth": "213",
+          "cat": "玉米",
+          "tons": 67500.0,
+          "wait_now": 17.7,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "主队列 (LINE UP)",
+          "ship": "TIGER JILIN",
+          "berth": "214",
+          "cat": "玉米",
+          "tons": 60700.0,
+          "wait_now": 14.5,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "主队列 (LINE UP)",
+          "ship": "GOLDEN STAR",
+          "berth": "213",
+          "cat": "小麦/高粱",
+          "tons": 26700.0,
+          "wait_now": 11.2,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "预排队 (PRÉ-LINE UP)",
+          "ship": "GUO YUAN 12",
+          "berth": "213",
+          "cat": "大豆",
+          "tons": 66000.0,
+          "wait_now": 22.9,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "预排队 (PRÉ-LINE UP)",
+          "ship": "CAROLINA",
+          "berth": "212",
+          "cat": "玉米",
+          "tons": 70000.0,
+          "wait_now": 5.6,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "预排队 (PRÉ-LINE UP)",
+          "ship": "SSI INVICTUS",
+          "berth": "212",
+          "cat": "小麦/高粱",
+          "tons": 60000.0,
+          "wait_now": 3.2,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "预排队 (PRÉ-LINE UP)",
+          "ship": "AGIOS MAKARIOS",
+          "berth": "213",
+          "cat": "大豆",
+          "tons": 71500.0,
+          "wait_now": 2.7,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "预排队 (PRÉ-LINE UP)",
+          "ship": "BASIC PEACE",
+          "berth": "213",
+          "cat": "大豆",
+          "tons": 69000.0,
+          "wait_now": 1.6,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "预排队 (PRÉ-LINE UP)",
+          "ship": "SALLY",
+          "berth": "214",
+          "cat": "豆粕",
+          "tons": 62700.0,
+          "wait_now": 1.4,
+          "actual_wait": null,
+          "port_stay": null
+        }
+      ],
+      "berthed_vessels": [
+        {
+          "ship": "SDM BEIHAI",
+          "berth": "212",
+          "cat": "豆粕",
+          "tons": 66500.0,
+          "wait_now": 29.329103983449077,
+          "actual_wait": 26.2,
+          "port_stay": null
+        },
+        {
+          "ship": "STAR LYDIA",
+          "berth": "213",
+          "cat": "豆粕",
+          "tons": 63833.0,
+          "wait_now": 8.762437316782409,
+          "actual_wait": 7.8,
+          "port_stay": null
+        },
+        {
+          "ship": "MAHA YAYA",
+          "berth": "214",
+          "cat": "玉米",
+          "tons": 71800.0,
+          "wait_now": 32.591603983449076,
+          "actual_wait": 31.4,
+          "port_stay": null
+        }
+      ],
+      "announced_vessels": [
+        {
+          "ship": "ML SWALLOW",
+          "berth": "213",
+          "cat": "大豆",
+          "tons": 57930.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "OMICRON NIKOS",
+          "berth": "212",
+          "cat": "玉米",
+          "tons": 66000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "PEGASOS",
+          "berth": "212",
+          "cat": "大豆",
+          "tons": 67700.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "STAR GENESIS",
+          "berth": "213",
+          "cat": "玉米",
+          "tons": 70000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "BRIG STAR",
+          "berth": "212",
+          "cat": "大豆",
+          "tons": 0.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "LFG MERANTI",
+          "berth": "213",
+          "cat": "大豆",
+          "tons": 60000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "AOM FEDERICA",
+          "berth": "214",
+          "cat": "豆粕",
+          "tons": 62000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "AQUAMONTE",
+          "berth": "214",
+          "cat": "豆粕",
+          "tons": 65000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "PAX MUNDI",
+          "berth": "213",
+          "cat": "豆粕",
+          "tons": 50000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "SAFEEN AL SAFA",
+          "berth": "214",
+          "cat": "豆粕",
+          "tons": 63000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "SPAR POLLUX",
+          "berth": "212",
+          "cat": "小麦/高粱",
+          "tons": 60000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "SSI DISCOVERY",
+          "berth": "213",
+          "cat": "豆粕",
+          "tons": 58000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        }
+      ]
+    },
+    "santos": {
+      "anchored_count": 18,
+      "anchored_tons_10k": 119.96,
+      "median_wait_d": 4.5,
+      "berthed_count": 9,
+      "sugar_count": 9,
+      "anchored_vessels": [
+        {
+          "ship": "ETERNITY DIVA",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "SUG.26",
+          "wt": 72070.0,
+          "wait_d": 61.3
+        },
+        {
+          "ship": "VILLA GERMANA",
+          "cat": "小麦/高粱",
+          "cargo": "小麦/高粱",
+          "terminal": "12A-13/14-20/21",
+          "wt": 70200.0,
+          "wait_d": 18.6
+        },
+        {
+          "ship": "ARGONAUT PROGRAMADO",
+          "cat": "大豆",
+          "cargo": "大豆",
+          "terminal": "TGG",
+          "wt": 66000.0,
+          "wait_d": 14.9
+        },
+        {
+          "ship": "BBG NOVA PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "16/17-19",
+          "wt": 60000.0,
+          "wait_d": 10.3
+        },
+        {
+          "ship": "AZALEA",
+          "cat": "大豆",
+          "cargo": "大豆",
+          "terminal": "35/37",
+          "wt": 69000.0,
+          "wait_d": 8.6
+        },
+        {
+          "ship": "YUN MI FENG PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "TEG",
+          "wt": 66417.0,
+          "wait_d": 5.4
+        },
+        {
+          "ship": "AFRICAN SETO PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "TEG",
+          "wt": 60000.0,
+          "wait_d": 5.3
+        },
+        {
+          "ship": "XENIA PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "19",
+          "wt": 71500.0,
+          "wait_d": 5.2
+        },
+        {
+          "ship": "GREEN VITORIA",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "12A-13/14-20/21",
+          "wt": 64995.0,
+          "wait_d": 4.6
+        },
+        {
+          "ship": "STAR NICOLE PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "12A-29/30",
+          "wt": 73851.0,
+          "wait_d": 4.5
+        },
+        {
+          "ship": "FEDERAL SW",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "SUG.26",
+          "wt": 66000.0,
+          "wait_d": 3.8
+        },
+        {
+          "ship": "STAR ISLAND",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "35/37",
+          "wt": 60000.0,
+          "wait_d": 3.7
+        },
+        {
+          "ship": "SANTA CRUZ PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "12A-13/14-20/21",
+          "wt": 69920.0,
+          "wait_d": 3.0
+        },
+        {
+          "ship": "XING SHENG PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "39",
+          "wt": 67100.0,
+          "wait_d": 1.3
+        },
+        {
+          "ship": "BLUE IONIAN",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "SUG.26",
+          "wt": 66000.0,
+          "wait_d": 1.0
+        },
+        {
+          "ship": "SDM TIANJIN PROGRAMADO",
+          "cat": "豆粕",
+          "cargo": "豆粕",
+          "terminal": "38",
+          "wt": 60000.0,
+          "wait_d": 0.5
+        },
+        {
+          "ship": "LONDON I PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "16/17-19",
+          "wt": 65000.0,
+          "wait_d": 0.3
+        },
+        {
+          "ship": "RB MYA",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "TEG",
+          "wt": 71500.0,
+          "wait_d": 0.1
+        }
+      ],
+      "berthed_vessels": [
+        {
+          "ship": "PHENOMENAL DIVA",
+          "cat": "玉米",
+          "wt": 68000.0,
+          "berth": "ARMAZEM 12A"
+        },
+        {
+          "ship": "MELISSUS",
+          "cat": "玉米",
+          "wt": 70000.0,
+          "berth": "ARMAZEM 19"
+        },
+        {
+          "ship": "SSI INVINCIBLE II",
+          "cat": "豆粕",
+          "wt": 45535.0,
+          "berth": "ARMAZEM 37.1"
+        },
+        {
+          "ship": "YANGZE 19",
+          "cat": "大豆",
+          "wt": 66000.0,
+          "berth": "ARMAZEM 38"
+        },
+        {
+          "ship": "STAR TRADER",
+          "cat": "豆粕",
+          "wt": 65000.0,
+          "berth": "ARMAZEM 39"
+        },
+        {
+          "ship": "STALO",
+          "cat": "大豆",
+          "wt": 71000.0,
+          "berth": "CUTRALE"
+        },
+        {
+          "ship": "MP KAMSARMAX 1",
+          "cat": "玉米",
+          "wt": 69900.0,
+          "berth": "TEG"
+        },
+        {
+          "ship": "MARIA S",
+          "cat": "玉米",
+          "wt": 70000.0,
+          "berth": "TGG"
+        },
+        {
+          "ship": "POSEIDON.GR",
+          "cat": "玉米",
+          "wt": 55000.0,
+          "berth": "ULTRAFERTIL II"
+        }
+      ]
+    }
+  },
+  "charts": [
+    {
+      "title": "巴西核心粮港拥堵与发船天气现状（2026-12-29）",
+      "path": "charts/br_port_congestion_20261229.jpg"
+    },
+    {
+      "title": "巴西港口7天降雨停装与内陆走廊10天预报（2026-12-29）",
+      "path": "charts/br_port_weather_forecast_20261229.jpg"
+    }
+  ]
+}
