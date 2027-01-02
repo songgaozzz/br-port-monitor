@@ -1,0 +1,486 @@
+{
+  "date": "20270103",
+  "date_label": "2027-01-03",
+  "generated_at": "2027-01-03 02:34 CST",
+  "weather": null,
+  "lineup": {
+    "paranagua": {
+      "emissao": "Emissão: 02/01/2027 15:50",
+      "queue_count": 14,
+      "queue_tons_10k": 89.11,
+      "queue_median_wait_d": 7.8,
+      "departed_72h_tons_10k": 6.65,
+      "queue_vessels": [
+        {
+          "stage": "待靠 (PROGRAMADOS)",
+          "ship": "IOLCOS PRIDE",
+          "berth": "213",
+          "cat": "玉米",
+          "tons": 71500.0,
+          "wait_now": 22.8,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "待靠 (PROGRAMADOS)",
+          "ship": "SERALIA",
+          "berth": "214",
+          "cat": "玉米",
+          "tons": 66600.0,
+          "wait_now": 22.6,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "待靠 (PROGRAMADOS)",
+          "ship": "TIGER JILIN",
+          "berth": "212",
+          "cat": "玉米",
+          "tons": 60700.0,
+          "wait_now": 19.3,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "待靠 (PROGRAMADOS)",
+          "ship": "GOLDEN STAR",
+          "berth": "212",
+          "cat": "小麦/高粱",
+          "tons": 26700.0,
+          "wait_now": 16.1,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "主队列 (LINE UP)",
+          "ship": "GUO YUAN 12",
+          "berth": "213",
+          "cat": "大豆",
+          "tons": 60650.0,
+          "wait_now": 27.8,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "主队列 (LINE UP)",
+          "ship": "AGIOS MAKARIOS",
+          "berth": "213",
+          "cat": "大豆",
+          "tons": 70700.0,
+          "wait_now": 7.5,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "预排队 (PRÉ-LINE UP)",
+          "ship": "CAROLINA",
+          "berth": "212",
+          "cat": "玉米",
+          "tons": 70000.0,
+          "wait_now": 10.4,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "预排队 (PRÉ-LINE UP)",
+          "ship": "SSI INVICTUS",
+          "berth": "212",
+          "cat": "小麦/高粱",
+          "tons": 60000.0,
+          "wait_now": 8.0,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "预排队 (PRÉ-LINE UP)",
+          "ship": "BASIC PEACE",
+          "berth": "213",
+          "cat": "大豆",
+          "tons": 69000.0,
+          "wait_now": 6.5,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "预排队 (PRÉ-LINE UP)",
+          "ship": "SALLY",
+          "berth": "214",
+          "cat": "豆粕",
+          "tons": 62500.0,
+          "wait_now": 6.3,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "预排队 (PRÉ-LINE UP)",
+          "ship": "OMICRON NIKOS",
+          "berth": "212",
+          "cat": "玉米",
+          "tons": 66000.0,
+          "wait_now": 4.8,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "预排队 (PRÉ-LINE UP)",
+          "ship": "PEGASOS",
+          "berth": "212",
+          "cat": "大豆",
+          "tons": 67700.0,
+          "wait_now": 3.8,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "预排队 (PRÉ-LINE UP)",
+          "ship": "STAR GENESIS",
+          "berth": "213",
+          "cat": "玉米",
+          "tons": 70000.0,
+          "wait_now": 3.1,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "stage": "预排队 (PRÉ-LINE UP)",
+          "ship": "BRIG STAR",
+          "berth": "212",
+          "cat": "大豆",
+          "tons": 69000.0,
+          "wait_now": 1.2,
+          "actual_wait": null,
+          "port_stay": null
+        }
+      ],
+      "berthed_vessels": [
+        {
+          "ship": "ARTUNIS",
+          "berth": "212",
+          "cat": "玉米",
+          "tons": 72200.0,
+          "wait_now": 27.28254737240741,
+          "actual_wait": 25.6,
+          "port_stay": null
+        },
+        {
+          "ship": "STAR LYDIA",
+          "berth": "213",
+          "cat": "豆粕",
+          "tons": 63833.0,
+          "wait_now": 13.590880705740739,
+          "actual_wait": 11.9,
+          "port_stay": null
+        },
+        {
+          "ship": "PENTA",
+          "berth": "214",
+          "cat": "大豆",
+          "tons": 66215.0,
+          "wait_now": 42.524214039074074,
+          "actual_wait": 40.9,
+          "port_stay": null
+        }
+      ],
+      "announced_vessels": [
+        {
+          "ship": "ML SWALLOW",
+          "berth": "213",
+          "cat": "大豆",
+          "tons": 57930.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "SANTA TERESA",
+          "berth": "213",
+          "cat": "大豆",
+          "tons": 5700000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "OCEANIA GRAECA",
+          "berth": "213",
+          "cat": "大豆",
+          "tons": 68570.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "LFG MERANTI",
+          "berth": "213",
+          "cat": "大豆",
+          "tons": 60000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "AOM FEDERICA",
+          "berth": "214",
+          "cat": "豆粕",
+          "tons": 62000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "AQUAMONTE",
+          "berth": "214",
+          "cat": "豆粕",
+          "tons": 65000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "PAX MUNDI",
+          "berth": "213",
+          "cat": "豆粕",
+          "tons": 50000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "SAFEEN AL SAFA",
+          "berth": "214",
+          "cat": "豆粕",
+          "tons": 63000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "SPAR POLLUX",
+          "berth": "212",
+          "cat": "小麦/高粱",
+          "tons": 60000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        },
+        {
+          "ship": "SSI DISCOVERY",
+          "berth": "213",
+          "cat": "豆粕",
+          "tons": 58000.0,
+          "wait_now": null,
+          "actual_wait": null,
+          "port_stay": null
+        }
+      ]
+    },
+    "santos": {
+      "anchored_count": 20,
+      "anchored_tons_10k": 124.76,
+      "median_wait_d": 5.8,
+      "berthed_count": 6,
+      "sugar_count": 6,
+      "anchored_vessels": [
+        {
+          "ship": "ETERNITY DIVA",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "SUG.26",
+          "wt": 72070.0,
+          "wait_d": 66.2
+        },
+        {
+          "ship": "MANHASSET QUEEN",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "SUG.26",
+          "wt": 59329.0,
+          "wait_d": 30.8
+        },
+        {
+          "ship": "VILLA GERMANA",
+          "cat": "小麦/高粱",
+          "cargo": "小麦/高粱",
+          "terminal": "12A-13/14-20/21",
+          "wt": 70200.0,
+          "wait_d": 23.4
+        },
+        {
+          "ship": "ARGONAUT PROGRAMADO",
+          "cat": "大豆",
+          "cargo": "大豆",
+          "terminal": "TGG",
+          "wt": 66000.0,
+          "wait_d": 19.7
+        },
+        {
+          "ship": "YUN MI FENG PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "TEG",
+          "wt": 66417.0,
+          "wait_d": 10.3
+        },
+        {
+          "ship": "GREEN VITORIA PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "12A-13/14-20/21",
+          "wt": 64995.0,
+          "wait_d": 9.5
+        },
+        {
+          "ship": "FEDERAL SW PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "SUG.26",
+          "wt": 66000.0,
+          "wait_d": 8.6
+        },
+        {
+          "ship": "STAR ISLAND PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "35/37",
+          "wt": 60000.0,
+          "wait_d": 8.6
+        },
+        {
+          "ship": "SANTA CRUZ PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "12A-13/14-20/21",
+          "wt": 69920.0,
+          "wait_d": 7.8
+        },
+        {
+          "ship": "XING SHENG PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "ULTRAFERTIL",
+          "wt": 67100.0,
+          "wait_d": 6.1
+        },
+        {
+          "ship": "BLUE IONIAN",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "SUG.26",
+          "wt": 66000.0,
+          "wait_d": 5.8
+        },
+        {
+          "ship": "LONDON I PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "16/17-19",
+          "wt": 65000.0,
+          "wait_d": 5.1
+        },
+        {
+          "ship": "RB MYA PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "TEG",
+          "wt": 71500.0,
+          "wait_d": 4.9
+        },
+        {
+          "ship": "ROYAL LAUREL PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "38-39",
+          "wt": 70080.0,
+          "wait_d": 4.8
+        },
+        {
+          "ship": "ARUNA CENGIZ PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "TGG",
+          "wt": 58000.0,
+          "wait_d": 4.3
+        },
+        {
+          "ship": "JIMMY T PROGRAMADO",
+          "cat": "玉米",
+          "cargo": "玉米",
+          "terminal": "TGG",
+          "wt": 70000.0,
+          "wait_d": 4.0
+        },
+        {
+          "ship": "SDM DONGGUAN PROGRAMADO",
+          "cat": "豆粕",
+          "cargo": "豆粕",
+          "terminal": "B.T.P. 2",
+          "wt": 62300.0,
+          "wait_d": 3.4
+        },
+        {
+          "ship": "OCEAN RELAY",
+          "cat": "大豆",
+          "cargo": "大豆",
+          "terminal": "13/14-RODR/MULT",
+          "wt": 22000.0,
+          "wait_d": 2.4
+        },
+        {
+          "ship": "ES LEADER PROGRAMADO",
+          "cat": "豆粕",
+          "cargo": "豆粕",
+          "terminal": "TGG",
+          "wt": 50730.0,
+          "wait_d": 1.9
+        },
+        {
+          "ship": "NORD KAIZAN PROGRAMADO",
+          "cat": "豆粕",
+          "cargo": "豆粕",
+          "terminal": "35/37",
+          "wt": 50000.0,
+          "wait_d": -363.2
+        }
+      ],
+      "berthed_vessels": [
+        {
+          "ship": "STAR NICOLE",
+          "cat": "玉米",
+          "wt": 73851.0,
+          "berth": "ARMAZEM 12A"
+        },
+        {
+          "ship": "XENIA",
+          "cat": "玉米",
+          "wt": 71500.0,
+          "berth": "ARMAZEM 19"
+        },
+        {
+          "ship": "SDM TIANJIN",
+          "cat": "豆粕",
+          "wt": 60000.0,
+          "berth": "ARMAZEM 37.1"
+        },
+        {
+          "ship": "ECHO.GR",
+          "cat": "豆粕",
+          "wt": 61769.0,
+          "berth": "ARMAZEM 38"
+        },
+        {
+          "ship": "AFRICAN SETO",
+          "cat": "玉米",
+          "wt": 60000.0,
+          "berth": "TEG"
+        },
+        {
+          "ship": "YANGZE 19",
+          "cat": "大豆",
+          "wt": 66000.0,
+          "berth": "TGG"
+        }
+      ]
+    }
+  },
+  "charts": []
+}

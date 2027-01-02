@@ -414,5 +414,41 @@
     "om_h_risk_total": 5,
     "om_avg_rh": 81.7,
     "archived_at": "2027-01-01T20:02:10Z"
+  },
+  {
+    "window_start": "2027-01-01 07:00",
+    "window_end": "2027-01-02 07:00",
+    "report_key": "20270101_20270102",
+    "berths": [
+      {
+        "berth": "BERÇO 212",
+        "ship": "ARTUNIS",
+        "products": "MILHO",
+        "chuva_hours": 0.0
+      },
+      {
+        "berth": "BERÇO 213",
+        "ship": "STAR LYDIA",
+        "products": "SOJA/FARELO",
+        "chuva_hours": 0.0
+      },
+      {
+        "berth": "BERÇO 214",
+        "ship": "PENTA",
+        "products": "SOJA",
+        "chuva_hours": 0.0
+      }
+    ],
+    "grain_avg_chuva_h": 0.0,
+    "grain_max_chuva_h": 0.0,
+    "soy_avg_chuva_h": 0.0,
+    "om_hours": 24,
+    "om_rain_mm": 17.4,
+    "om_h_ge_05": 10,
+    "om_h_ge_02": 14,
+    "om_h_humid_drizzle": 4,
+    "om_h_risk_total": 14,
+    "om_avg_rh": 92.1,
+    "archived_at": "2027-01-02T18:39:58Z"
   }
 ]
